@@ -9,7 +9,7 @@ export async function GET() {
   try {
     return Response.json(await reconcileSample());
   } catch {
-    return Response.json({ error: "Data contoh gagal dimuat. Periksa kedua berkas di folder internship_challenge atau gunakan input di bawah." }, { status: 500 });
+    return Response.json({ error: "Data contoh gagal dimuat. Periksa berkas di folder internship_challenge atau data_sintetis, atau unggah berkas sendiri." }, { status: 500 });
   }
 }
 

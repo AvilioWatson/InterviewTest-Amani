@@ -66,7 +66,10 @@ function readBank(csv: string) {
 }
 
 type Decision = { role: Role; branch: Branch | null; roles: Role[]; blocked: boolean; specialCfo: boolean };
-type Evidence = { id: string; invoice: string; amount: number; date: string | null; decisions: Decision[] };
+type Evidence = { id: string; invoices: string[] } & (
+  | { amount: number; date: string | null; decisions: Decision[] }
+  | { ambiguities: string[] }
+);
 const invoicePattern = /\bINV-[A-Z0-9]+(?:-[A-Z0-9]+)*\b/gi;
 const amountPattern = /\b(?:\d+(?:[,.]\d+)?\s*juta|Rp\s*\d+(?:\.\d{3})*)\b/gi;
 const approval = /\b(?:approved?|acc|disetujui|setuju|setujui)\b/i;
@@ -99,8 +102,8 @@ function readMessages(log: string) {
     if (findings.length) alerts.push({ messageId: header[1], findings });
     const trustedText = body.split(instruction)[0];
     const invoices = [...new Set([...trustedText.matchAll(invoicePattern)].map(match => match[0].toUpperCase()))];
+    if (!invoices.length) return;
     const amounts = [...new Set((trustedText.match(amountPattern) ?? []).map(rupiah))];
-    if (invoices.length !== 1 || amounts.length !== 1) return;
     const decisions: Decision[] = [];
     for (const line of trustedText.split(/\r?\n/)) {
       const actor = /^(Kepcab|Kepala Cabang|Regional Manager|RM|CFO|Direktur Keuangan)\b([^:]*):\s*(.+)/i.exec(line.trim());
@@ -117,7 +120,15 @@ function readMessages(log: string) {
       const specialCfo = approved.includes(roles[2]) && /jamuan|entertain|persetujuan khusus/i.test(statement);
       decisions.push({ role, branch, roles: approved, blocked, specialCfo });
     }
-    evidence.push({ id: header[1], invoice: invoices[0], amount: amounts[0], date: readMessageDate(header[2]), decisions });
+    if (invoices.length === 1 && amounts.length === 1) {
+      evidence.push({ id: header[1], invoices, amount: amounts[0], date: readMessageDate(header[2]), decisions });
+    } else if (decisions.length) {
+      const ambiguities: string[] = [];
+      if (invoices.length > 1) ambiguities.push("beberapa nomor invoice ditemukan");
+      if (amounts.length > 1) ambiguities.push("beberapa nominal ditemukan");
+      if (!amounts.length) ambiguities.push("nominal tidak dapat dibaca");
+      evidence.push({ id: header[1], invoices, ambiguities });
+    }
   });
   return { evidence, alerts };
 }
@@ -143,10 +154,13 @@ export function reconcile(csv: string, log: string, config = sop) {
       reasons.push(reason);
       if (!risk || category === "Kebocoran dana") risk = category;
     };
-    const matching = evidence.filter(item => item.invoice === row.invoice);
+    const matching = evidence.filter(item => item.invoices.includes(row.invoice));
     const required = row.amount > config.regionalLimit ? roles : row.amount > config.branchLimit ? roles.slice(0, 2) : roles.slice(0, 1);
     const requiresSpecialCfo = row.entertainment && row.amount > config.entertainmentLimit;
-    const decisions = matching.flatMap(item => item.decisions.map(decision => ({ ...decision, date: item.date, amount: item.amount })));
+    const ambiguous = matching.filter(item => "ambiguities" in item);
+    const decisions = matching.flatMap(item => "decisions" in item
+      ? item.decisions.map(decision => ({ ...decision, date: item.date, amount: item.amount }))
+      : []);
     const wrongBranch = ({ branch }: Decision) => branch !== null && branch !== row.branch;
     const unknownBranch = ({ role, branch }: Decision) => role === roles[0] && branch === null;
     const eligible = decisions.filter(item => !wrongBranch(item) && !unknownBranch(item) && item.date !== null && item.date < row.date);
@@ -157,11 +171,16 @@ export function reconcile(csv: string, log: string, config = sop) {
     const pendingHold = decisions.some(item => item.blocked && !wrongBranch(item) &&
       (item.date === null || item.date === row.date || (item.date < row.date && unknownBranch(item))));
     if (duplicates.has(row.id)) flags("Invoice sudah dibayar pada transaksi sebelumnya.", "Kebocoran dana");
+    for (const item of ambiguous) {
+      flags("Pesan " + item.id + " perlu ditinjau Finance karena " + item.ambiguities.join(" dan ") + ".",
+        approval.length ? "Pelanggaran SOP" : "Kebocoran dana");
+    }
     if (held) flags("Persetujuan ditolak atau pembayaran ditahan.", "Kebocoran dana");
-    else if (!approval.length) flags(decisions.some(item => !item.blocked)
-      ? "Bukti persetujuan yang memenuhi syarat tidak ditemukan."
-      : "Bukti persetujuan tidak ditemukan.", "Kebocoran dana");
-    else if (amounts.size !== 1) flags("Bukti mencatat nominal persetujuan yang berbeda.", "Kebocoran dana");
+    else if (!approval.length) {
+      if (!ambiguous.length) flags(decisions.some(item => !item.blocked)
+        ? "Bukti persetujuan yang memenuhi syarat tidak ditemukan."
+        : "Bukti persetujuan tidak ditemukan.", "Kebocoran dana");
+    } else if (amounts.size !== 1) flags("Bukti mencatat nominal persetujuan yang berbeda.", "Kebocoran dana");
 
     const difference = approvedAmount === null ? null : row.amount - approvedAmount;
     if (difference !== null && Math.abs(difference) > config.transferTolerance) {
@@ -191,7 +210,7 @@ export function reconcile(csv: string, log: string, config = sop) {
     return {
       id: row.id, invoice: row.invoice, branch: row.branch, date: row.date, amount: row.amount,
       status: reasons.length ? "ANOMALI" as const : "VALID" as const, risk: risk as Risk | null,
-      reasons, approvedAmount, difference, evidenceIds: matching.map(item => item.id),
+      reasons, approvedAmount, difference, evidenceIds: [...new Set(matching.map(item => item.id))],
     };
   });
   const sum = (items: typeof transactions) => items.reduce((total, item) => {

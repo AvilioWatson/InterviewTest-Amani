@@ -16,6 +16,28 @@ const segments = [
   { filter: "Kebocoran dana", tone: "leakage", label: "Risiko kebocoran dana", summaryKey: "leakage" },
   { filter: "Pelanggaran SOP", tone: "procedure", label: "Pelanggaran SOP", summaryKey: "procedure" },
 ] as const;
+const sortColumns = [
+  { key: "id", label: "Transaksi" }, { key: "branch", label: "Cabang" }, { key: "amount", label: "Mutasi" },
+] as const;
+type SortKey = typeof sortColumns[number]["key"];
+
+const iconPaths = {
+  total: "M3 7.5A2.5 2.5 0 0 1 5.5 5h13A2.5 2.5 0 0 1 21 7.5v9A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5zM3 9h18m-5 5h2",
+  valid: "M12 3l7 3v5.2c0 4.4-2.9 8.1-7 9.8-4.1-1.7-7-5.4-7-9.8V6zM9 12l2 2 4-4",
+  leakage: "M10.3 4.3 2.6 17.6A1.9 1.9 0 0 0 4.2 20.5h15.6a1.9 1.9 0 0 0 1.6-2.9L13.7 4.3a1.9 1.9 0 0 0-3.4 0zM12 9.5v4m0 3.5h.01",
+  procedure: "M5 3h9l5 5v13H5zM14 3v6h5M9 12l6 6m0-6-6 6",
+  upload: "M12 16V4m-5 5 5-5 5 5M4 20h16",
+  download: "M12 4v12m-5-5 5 5 5-5M4 20h16",
+  sample: "m12 3 1.9 4.9L19 9.8l-5.1 1.9L12 16.6l-1.9-4.9L5 9.8l5.1-1.9z",
+  calendar: "M5 5h14a2 2 0 0 1 2 2v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a2 2 0 0 1 2-2zm3-2v4m8-4v4M3 10h18",
+  search: "M17.5 11a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0ZM16 16l4 4",
+  close: "m6 6 12 12M18 6 6 18",
+  copy: "M11 9h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM5 15V5a2 2 0 0 1 2-2h10",
+};
+
+function Icon({ name }: { name: keyof typeof iconPaths }) {
+  return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={iconPaths[name]} /></svg>;
+}
 
 function matchesStatus(row: Transaction, filter: StatusFilter) {
   return !filter || row.status === filter || row.risk === filter;
@@ -112,24 +134,25 @@ function ReviewDrawer({ review, onClose }: { review: Review; onClose: () => void
     <dialog ref={dialog} className="drawer" aria-labelledby="review-heading" onClose={onClose}>
       <div className="drawer-head">
         <div>
+          {transaction && <p className="eyebrow">Detail transaksi</p>}
           <h2 id="review-heading">{transaction ? transaction.id : "Tindak lanjut cabang " + branch}</h2>
-          {transaction && <StatusTag row={transaction} />}
         </div>
-        <button type="button" className="btn" onClick={() => dialog.current?.close()}>Tutup</button>
+        <button type="button" className="btn icon-button" aria-label="Tutup" onClick={() => dialog.current?.close()}><Icon name="close" /></button>
       </div>
       {transaction ? <>
+        <div className="drawer-meta"><StatusTag row={transaction} /><span className="mono muted">{transaction.invoice}</span></div>
         <dl className="facts">
-          <dt>Invoice</dt><dd>{transaction.invoice}</dd>
-          <dt>Cabang</dt><dd>{transaction.branch}</dd>
-          <dt>Tanggal</dt><dd>{dateLabel(transaction.date)}</dd>
-          <dt>Nominal</dt><dd><strong>{money(transaction.amount)}</strong></dd>
-          <dt>Bukti pesan</dt><dd>{transaction.evidenceIds.join(", ") || "Tidak ada"}</dd>
+          <div><dt>Cabang</dt><dd>{transaction.branch}</dd></div>
+          <div><dt>Tanggal</dt><dd className="mono">{dateLabel(transaction.date)}</dd></div>
+          <div><dt>Nominal</dt><dd className="mono">{money(transaction.amount)}</dd></div>
+          <div><dt>Bukti pesan</dt><dd className="mono">{transaction.evidenceIds.join(", ") || "Tidak ada"}</dd></div>
         </dl>
-        {transaction.reasons.length > 0 ? (
+        {transaction.reasons.length > 0 ? <>
+          <h3 className="eyebrow section-title">Temuan</h3>
           <ul className={"reasons " + toneFor(transaction)}>
             {transaction.reasons.map(reason => <li key={reason}>{reason}</li>)}
           </ul>
-        ) : <p className="tag valid">Sesuai SOP</p>}
+        </> : <p className="ok-note"><Icon name="valid" />Sesuai SOP</p>}
       </> : <p className="muted drawer-count">{rows.length} transaksi anomali</p>}
       {showDraft && <section className="draft" aria-labelledby="draft-heading">
         <h3 id="draft-heading">Draf tindak lanjut untuk cabang {branch}</h3>
@@ -145,7 +168,7 @@ function ReviewDrawer({ review, onClose }: { review: Review; onClose: () => void
           setEdited({ ...edited, [channel]: event.target.value });
           setNotice("");
         }}/>
-        <button type="button" className="btn primary" disabled={!body.trim()} onClick={() => void copyDraft()}>Salin draf</button>
+        <button type="button" className="btn primary block" disabled={!body.trim()} onClick={() => void copyDraft()}><Icon name="copy" />Salin draf</button>
         {notice && <p className="copy-notice" role="status">{notice}</p>}
       </section>}
     </dialog>
@@ -160,7 +183,11 @@ export default function Dashboard() {
   const [inputOpen, setInputOpen] = useState(false);
   const [branch, setBranch] = useState("");
   const [status, setStatus] = useState<StatusFilter>("");
+  const [choicesOpen, setChoicesOpen] = useState(false);
+  const showStatuses = choicesOpen || status !== "";
+  const showRisks = status !== "" && status !== "VALID";
   const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<{ key: SortKey; descending: boolean }>({ key: "id", descending: false });
   const [review, setReview] = useState<Review | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(true);
@@ -177,6 +204,7 @@ export default function Dashboard() {
       setResult(data);
       setBranch("");
       setStatus("");
+      setChoicesOpen(false);
       setSearch("");
       setReview(null);
       setInputOpen(false);
@@ -208,21 +236,31 @@ export default function Dashboard() {
   const rows = result?.transactions ?? [];
   const summary = result?.summary;
   const searchText = search.trim().toLowerCase();
-  const visible = rows.filter(row => (!branch || row.branch === branch) &&
-    matchesStatus(row, status) && (row.id + " " + row.invoice).toLowerCase().includes(searchText));
+  const matching = rows.filter(row => (!branch || row.branch === branch) &&
+    (row.id + " " + row.invoice).toLowerCase().includes(searchText));
+  const visible = matching.filter(row => matchesStatus(row, status)).sort((left, right) => {
+    const order = sort.key === "amount" ? left.amount - right.amount : left[sort.key].localeCompare(right[sort.key], "id", { numeric: true });
+    return sort.descending ? -order : order;
+  });
   const branchAnomalies = rows.filter(row => row.branch === branch && row.status === "ANOMALI");
   const period = periodFor(rows);
   const largestBranch = Math.max(1, ...(summary?.byBranch.map(item => item.total) ?? []));
+  const largestTransaction = rows.reduce((largest, row) => Math.max(largest, row.amount), 1);
 
   return (
     <>
       <header className="masthead">
         <div className="wrap header-content">
-          <div><h1>Rekonsiliasi Mutasi Bank</h1><p>PT Nusantara Niaga Sejahtera{period && " · " + period}</p></div>
+          <div className="brand">
+            <span className="brand-mark" aria-hidden="true">N</span>
+            <div><p className="eyebrow">PT Nusantara Niaga Sejahtera</p><h1>Rekonsiliasi Mutasi Bank</h1>
+              {period && <p className="report-period">Periode mutasi · {period}</p>}
+            </div>
+          </div>
           <div className="actions">
-            <button type="button" className="btn ghost" aria-controls="data-input" aria-expanded={inputOpen} onClick={() => setInputOpen(!inputOpen)}>Unggah atau tempel data</button>
-            <button type="button" className="btn ghost" disabled={busy} onClick={() => void run()}>Data contoh</button>
-            <button type="button" className="btn" disabled={!result || busy} onClick={() => downloadCsv(rows)}>Unduh CSV</button>
+            <button type="button" className="btn ghost" aria-controls="data-input" aria-expanded={inputOpen} onClick={() => setInputOpen(!inputOpen)}><Icon name="upload" />Unggah atau tempel data</button>
+            <button type="button" className="btn ghost" disabled={busy} onClick={() => void run()}><Icon name="sample" />Data contoh</button>
+            <button type="button" className="btn light" disabled={!result || busy} onClick={() => downloadCsv(rows)}><Icon name="download" />Unduh CSV</button>
           </div>
         </div>
       </header>
@@ -244,23 +282,31 @@ export default function Dashboard() {
         {summary && result && <>
           <section className="card overview" aria-label="Ringkasan mutasi">
             <div className="stats">
-              <button type="button" className="stat" aria-pressed={!status} onClick={() => setStatus("")}>
-                <span>Total mutasi</span><strong>{money(summary.total)}</strong><small>{summary.count} transaksi</small>
+              <button type="button" className="stat stat-total" aria-pressed={!status} onClick={() => setStatus("")}>
+                <span className="stat-icon total"><Icon name="total" /></span>
+                <span className="stat-body"><span>Total mutasi</span><strong>{money(summary.total)}</strong><small>{summary.count} transaksi</small></span>
               </button>
               {segments.map(segment => (
                 <button type="button" className="stat" key={segment.filter} aria-pressed={status === segment.filter} onClick={() => setStatus(segment.filter)}>
-                  <span><i className={"dot " + segment.tone} aria-hidden="true" />{segment.label}</span>
-                  <strong>{money(summary[segment.summaryKey])}</strong>
-                  <small>{rows.filter(row => matchesStatus(row, segment.filter)).length} transaksi</small>
+                  <span className={"stat-icon " + segment.tone}><Icon name={segment.tone} /></span>
+                  <span className="stat-body"><span>{segment.label}</span><strong>{money(summary[segment.summaryKey])}</strong>
+                    <small>{rows.filter(row => matchesStatus(row, segment.filter)).length} transaksi</small>
+                  </span>
                 </button>
               ))}
             </div>
             <AmountBar rows={rows} scale={Math.max(1, summary.total)} label="Komposisi total mutasi" />
-            <div className="summary-note"><span>Total anomali <strong>{money(summary.anomaly)}</strong></span><span>Selisih lebih bayar <strong>{money(summary.overpayment)}</strong></span></div>
+            <div className="summary-note">
+              {segments.map(segment => <span key={segment.filter}><i className={"dot " + segment.tone} aria-hidden="true" />{segment.label} <strong>{summary.total ? Math.round(summary[segment.summaryKey] / summary.total * 100) : 0}%</strong></span>)}
+              <span>Total anomali <strong>{money(summary.anomaly)}</strong></span>
+            </div>
           </section>
           <div className="dashboard-panels">
             <section className="card panel" aria-labelledby="branch-heading">
-              <h2 id="branch-heading">Nilai mutasi per cabang</h2>
+              <div className="panel-heading">
+                <div><h2 id="branch-heading">Nilai mutasi per cabang</h2><p className="muted">Komposisi status per cabang</p></div>
+                <span className="hint">Klik untuk filter</span>
+              </div>
               {summary.byBranch.map(item => (
                 <button type="button" className="branch-row" key={item.branch} aria-pressed={branch === item.branch} onClick={() => setBranch(branch === item.branch ? "" : item.branch)}>
                   <span>{item.branch}</span>
@@ -269,28 +315,48 @@ export default function Dashboard() {
                 </button>
               ))}
             </section>
-            <section className={"card panel " + (result.alerts.length ? "security" : "")} aria-labelledby="security-heading">
-              <h2 id="security-heading">Peringatan keamanan</h2>
-              {result.alerts.length ? <>
+            {result.alerts.length > 0 && <section className="card panel security" aria-labelledby="security-heading">
+              <div className="panel-heading security-head">
+                <span className="stat-icon leakage"><Icon name="valid" /></span>
+                <div><h2 id="security-heading">Peringatan keamanan</h2><p>{result.alerts.length} pesan terindikasi memuat data sensitif atau upaya manipulasi hasil.</p></div>
+              </div>
                 {result.alerts.map(item => <div key={item.messageId} className="finding">
-                  <strong>Pesan {item.messageId}</strong>
+                  <strong className="evidence warning-id">Pesan {item.messageId}</strong>
                   <ul>{item.findings.map(finding => <li key={finding}>{finding}</li>)}</ul>
                 </div>)}
                 <p className="muted">Nilai sensitif disembunyikan. Laporkan temuan ke penanggung jawab keamanan data.</p>
-              </> : <p className="muted">Tidak ada temuan keamanan pada log yang diproses.</p>}
-            </section>
+            </section>}
           </div>
           <section className="card ledger" aria-labelledby="table-heading">
             <div className="toolbar">
               <div className="table-title"><h2 id="table-heading">Transaksi</h2><p className="muted" aria-live="polite">{visible.length} transaksi · {money(sum(visible))}</p></div>
-              <input type="search" aria-label="Cari transaksi atau invoice" placeholder="Cari TRX atau invoice" value={search} onChange={event => setSearch(event.target.value)} />
-              <select aria-label="Cabang" value={branch} onChange={event => setBranch(event.target.value)}>
-                <option value="">Semua cabang</option>{summary.byBranch.map(item => <option key={item.branch}>{item.branch}</option>)}
-              </select>
-              <select aria-label="Status" value={status} onChange={event => setStatus(event.target.value as StatusFilter)}>
-                <option value="">Semua status</option><option value="VALID">Valid</option><option value="ANOMALI">Anomali</option>
-                <option value="Kebocoran dana">Risiko kebocoran dana</option><option value="Pelanggaran SOP">Pelanggaran SOP</option>
-              </select>
+              <div className="actions filters">
+                <label className="search"><Icon name="search" /><input type="search" aria-label="Cari transaksi atau invoice" placeholder="Cari TRX atau invoice" value={search} onChange={event => setSearch(event.target.value)} /></label>
+                <select aria-label="Cabang" value={branch} onChange={event => setBranch(event.target.value)}>
+                  <option value="">Semua cabang</option>{summary.byBranch.map(item => <option key={item.branch}>{item.branch}</option>)}
+                </select>
+              </div>
+            </div>
+            <div className="status-tabs" role="group" aria-label="Status">
+              <button type="button" aria-pressed={status === ""} aria-expanded={showStatuses} aria-controls="status-options" onClick={() => {
+                setChoicesOpen(status !== "" || !choicesOpen);
+                setStatus("");
+              }}>Semua <span>{matching.length}</span><i aria-hidden="true" className="disclosure-arrow" /></button>
+              <div className="status-level" id="status-options" hidden={!showStatuses}>
+                <button type="button" aria-pressed={status === "VALID"} onClick={() => setStatus("VALID")}>
+                  Valid <span>{matching.filter(row => row.status === "VALID").length}</span>
+                </button>
+                <button type="button" aria-pressed={status === "ANOMALI"} aria-expanded={showRisks} aria-controls="risk-options" onClick={() => setStatus("ANOMALI")}>
+                  Anomali <span>{matching.filter(row => row.status === "ANOMALI").length}</span><i aria-hidden="true" className="disclosure-arrow" />
+                </button>
+              </div>
+              <div className="status-level" id="risk-options" role="group" aria-label="Jenis anomali" hidden={!showRisks}>
+                {(["Kebocoran dana", "Pelanggaran SOP"] as const).map(risk => (
+                  <button type="button" key={risk} aria-pressed={status === risk} onClick={() => setStatus(risk)}>
+                    {risk} <span>{matching.filter(row => row.risk === risk).length}</span>
+                  </button>
+                ))}
+              </div>
             </div>
             {branchAnomalies.length > 0 && <div className="branch-actions actions">
               <strong>Tindak lanjut cabang {branch}</strong>
@@ -300,17 +366,25 @@ export default function Dashboard() {
             </div>}
             <div className="table-scroll">
               <table>
-                <thead><tr><th scope="col">Transaksi</th><th scope="col">Cabang</th><th scope="col" className="amount">Mutasi</th><th scope="col">Status</th><th scope="col">Temuan</th><th scope="col">Aksi</th></tr></thead>
+                <thead><tr>{sortColumns.map(column => <th scope="col" key={column.key} className={column.key === "amount" ? "amount" : undefined}
+                  aria-sort={sort.key === column.key ? (sort.descending ? "descending" : "ascending") : undefined}>
+                  <button type="button" className="sort-button" onClick={() => setSort({ key: column.key, descending: sort.key === column.key && !sort.descending })}>
+                    {column.label}{sort.key === column.key && <span aria-hidden="true">{sort.descending ? "↓" : "↑"}</span>}
+                  </button>
+                </th>)}<th scope="col">Status</th><th scope="col">Temuan</th><th scope="col">Aksi</th></tr></thead>
                 <tbody>
                   {visible.map(row => {
                     const action = row.status === "ANOMALI" ? "Tindak lanjut" : "Detail";
                     return <tr key={row.id}>
-                      <td><button type="button" className="text-button" onClick={() => setReview({ rows: [row], transaction: row })}>{row.id}</button><small>{row.invoice} · {dateLabel(row.date)}</small></td>
-                      <td>{row.branch}</td><td className="amount">{money(row.amount)}</td><td><StatusTag row={row} /></td>
-                      <td>{row.reasons[0] || <span className="muted">Sesuai SOP</span>}
-                        {row.reasons.length > 1 && <small>+{row.reasons.length - 1} temuan lain</small>}
+                      <td className="mono"><button type="button" className="text-button" onClick={() => setReview({ rows: [row], transaction: row })}>{row.id}</button><small>{row.invoice} · {dateLabel(row.date)}</small></td>
+                      <td className="branch-name">{row.branch}</td>
+                      <td className="amount mono">{money(row.amount)}<span className={"meter " + toneFor(row)} aria-hidden="true" style={{ width: row.amount / largestTransaction * 100 + "%" }} /></td>
+                      <td><StatusTag row={row} /></td>
+                      <td className="findings">
+                        {row.reasons.length ? <ul>{row.reasons.map(reason => <li key={reason}>{reason}</li>)}</ul> : <span className="muted">Sesuai SOP</span>}
+                        <span className="evidence">Bukti {row.evidenceIds.join(", ") || "tidak ada"}</span>
                       </td>
-                      <td><button type="button" className="text-button" aria-label={action + " " + row.id} onClick={() => setReview({ rows: [row], transaction: row })}>{action}</button></td>
+                      <td><button type="button" className="btn compact" aria-label={action + " " + row.id} onClick={() => setReview({ rows: [row], transaction: row })}>{action}</button></td>
                     </tr>;
                   })}
                   {!visible.length && <tr><td colSpan={6} className="empty">Tidak ada transaksi yang cocok. Ubah filter atau kata pencarian.</td></tr>}
