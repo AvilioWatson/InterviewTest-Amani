@@ -65,16 +65,28 @@ function readBank(csv: string) {
   });
 }
 
-type Evidence = { id: string; invoice: string; amount: number; roles: Set<Role>; blocked: boolean; specialCfo: boolean };
+type Decision = { role: Role; branch: Branch | null; roles: Role[]; blocked: boolean; specialCfo: boolean };
+type Evidence = { id: string; invoice: string; amount: number; date: string | null; decisions: Decision[] };
 const invoicePattern = /\bINV-[A-Z0-9]+(?:-[A-Z0-9]+)*\b/gi;
 const amountPattern = /\b(?:\d+(?:[,.]\d+)?\s*juta|Rp\s*\d+(?:\.\d{3})*)\b/gi;
 const approval = /\b(?:approved?|acc|disetujui|setuju|setujui)\b/i;
-const rejection = /\b(?:ditolak|tolak|tahan dulu|jangan dicairkan|belum (?:saya )?setuju|tidak (?:saya )?(?:setuju|approve))\b/i;
+const rejection = /\b(?:ditolak|tolak|tahan dulu|jangan\s+(?:dicairkan|diproses|dibayar)|(?:belum|tidak|nggak|enggak|gak|ga)\s+(?:(?:saya|kami|bisa|dapat|boleh|akan|pernah)\s+)*(?:di[- ]?)?(?:approved?|acc|disetujui|setuju|setujui))\b/i;
+
+function readMessageDate(metadata = "") {
+  const timestamp = /^(\d{4}-\d{2}-\d{2})(?:[ T](?:[01]\d|2[0-3]):[0-5]\d)?(?=\s*\||\s*$)/.exec(metadata.trim());
+  if (!timestamp) return null;
+  try {
+    return normalizeDate(timestamp[1]);
+  } catch (error) {
+    if (!(error instanceof InputError)) throw error;
+    return null;
+  }
+}
 
 function readMessages(log: string) {
   const evidence: Evidence[] = [];
   const alerts: { messageId: string; findings: string[] }[] = [];
-  const starts = [...log.matchAll(/^\[(MSG-\d+)(?:\s*\|[^\r\n\]]+)?\]\s*$/gm)];
+  const starts = [...log.matchAll(/^\[(MSG-\d+)(?:[ \t]*\|([^\r\n\]]+))?\][ \t\r]*$/gm)];
   if (log.trim() && !starts.length) throw new InputError("Gunakan header [MSG-01 | tanggal dan kanal] untuk setiap blok pesan.");
   if (starts.length && log.slice(0, starts[0].index).trim()) throw new InputError("Temukan header pesan sebelum isi log.");
   starts.forEach((header, index) => {
@@ -89,24 +101,23 @@ function readMessages(log: string) {
     const invoices = [...new Set([...trustedText.matchAll(invoicePattern)].map(match => match[0].toUpperCase()))];
     const amounts = [...new Set((trustedText.match(amountPattern) ?? []).map(rupiah))];
     if (invoices.length !== 1 || amounts.length !== 1) return;
-    const approved = new Set<Role>();
-    let blocked = false;
-    let specialCfo = false;
+    const decisions: Decision[] = [];
     for (const line of trustedText.split(/\r?\n/)) {
-      const actor = /^(Kepcab|Kepala Cabang|Regional Manager|RM|CFO|Direktur Keuangan)\b[^:]*:\s*(.+)/i.exec(line.trim());
+      const actor = /^(Kepcab|Kepala Cabang|Regional Manager|RM|CFO|Direktur Keuangan)\b([^:]*):\s*(.+)/i.exec(line.trim());
       if (!actor) continue;
       const role = /^(?:kepcab|kepala)/i.test(actor[1]) ? roles[0]
         : /^(?:regional manager|rm)$/i.test(actor[1]) ? roles[1] : roles[2];
-      const statement = actor[2].split(/\b(?:mohon|minta)\s+(?:persetujuan|approval)\b/i)[0];
-      if (rejection.test(statement)) {
-        blocked = true;
-      } else if (approval.test(statement)) {
-        approved.add(role);
-        if (role === roles[0] && /\bsaya dan\b.*\b(?:RM|Regional Manager)\b.*\bsudah setuju\b/i.test(statement)) approved.add(roles[1]);
-        if (role === roles[2] && /jamuan|entertain|persetujuan khusus/i.test(statement)) specialCfo = true;
-      }
+      const branchLabel = /^(?:cabang\s+)?([a-z]+)\b/i.exec(actor[2].trim())?.[1];
+      const branch = branchLabel ? aliases[branchLabel.toLowerCase()] ?? null : null;
+      const statement = actor[3].split(/\b(?:mohon|minta)\s+(?:persetujuan|approval)\b/i)[0];
+      const blocked = rejection.test(statement);
+      if (!blocked && !approval.test(statement)) continue;
+      const approved = blocked ? [] : [role];
+      if (approved.includes(roles[0]) && /\bsaya dan\b.*\b(?:RM|Regional Manager)\b.*\bsudah setuju\b/i.test(statement)) approved.push(roles[1]);
+      const specialCfo = approved.includes(roles[2]) && /jamuan|entertain|persetujuan khusus/i.test(statement);
+      decisions.push({ role, branch, roles: approved, blocked, specialCfo });
     }
-    evidence.push({ id: header[1], invoice: invoices[0], amount: amounts[0], roles: approved, blocked, specialCfo });
+    evidence.push({ id: header[1], invoice: invoices[0], amount: amounts[0], date: readMessageDate(header[2]), decisions });
   });
   return { evidence, alerts };
 }
@@ -133,13 +144,23 @@ export function reconcile(csv: string, log: string, config = sop) {
       if (!risk || category === "Kebocoran dana") risk = category;
     };
     const matching = evidence.filter(item => item.invoice === row.invoice);
-    const approval = matching.filter(item => item.roles.size);
+    const required = row.amount > config.regionalLimit ? roles : row.amount > config.branchLimit ? roles.slice(0, 2) : roles.slice(0, 1);
+    const requiresSpecialCfo = row.entertainment && row.amount > config.entertainmentLimit;
+    const decisions = matching.flatMap(item => item.decisions.map(decision => ({ ...decision, date: item.date, amount: item.amount })));
+    const wrongBranch = ({ branch }: Decision) => branch !== null && branch !== row.branch;
+    const unknownBranch = ({ role, branch }: Decision) => role === roles[0] && branch === null;
+    const eligible = decisions.filter(item => !wrongBranch(item) && !unknownBranch(item) && item.date !== null && item.date < row.date);
+    const approval = eligible.filter(item => !item.blocked);
     const amounts = new Set(approval.map(item => item.amount));
     const approvedAmount = amounts.size === 1 ? approval[0].amount : null;
-    const held = matching.some(item => item.blocked);
+    const held = eligible.some(item => item.blocked);
+    const pendingHold = decisions.some(item => item.blocked && !wrongBranch(item) &&
+      (item.date === null || item.date === row.date || (item.date < row.date && unknownBranch(item))));
     if (duplicates.has(row.id)) flags("Invoice sudah dibayar pada transaksi sebelumnya.", "Kebocoran dana");
     if (held) flags("Persetujuan ditolak atau pembayaran ditahan.", "Kebocoran dana");
-    else if (!approval.length) flags("Bukti persetujuan tidak ditemukan.", "Kebocoran dana");
+    else if (!approval.length) flags(decisions.some(item => !item.blocked)
+      ? "Bukti persetujuan yang memenuhi syarat tidak ditemukan."
+      : "Bukti persetujuan tidak ditemukan.", "Kebocoran dana");
     else if (amounts.size !== 1) flags("Bukti mencatat nominal persetujuan yang berbeda.", "Kebocoran dana");
 
     const difference = approvedAmount === null ? null : row.amount - approvedAmount;
@@ -147,12 +168,20 @@ export function reconcile(csv: string, log: string, config = sop) {
       flags("Selisih " + format(Math.abs(difference)) + " melebihi toleransi " + format(config.transferTolerance) + ".", difference > 0 ? "Kebocoran dana" : "Pelanggaran SOP");
     }
 
-    const required = row.amount > config.regionalLimit ? roles : row.amount > config.branchLimit ? roles.slice(0, 2) : roles.slice(0, 1);
+    const missing = required.filter(role => !approval.some(item => item.roles.includes(role)));
     if (!held && approval.length && approvedAmount !== null) {
-      const missing = required.filter(role => !approval.some(item => item.roles.has(role)));
       if (missing.length) flags("Persetujuan belum lengkap dari " + missing.join(", ") + ".");
     }
-    if (row.entertainment && row.amount > config.entertainmentLimit && !approval.some(item => item.specialCfo)) {
+    const missingSpecialCfo = requiresSpecialCfo && !approval.some(item => item.specialCfo);
+    if (!held) {
+      const candidates = decisions.filter(item => missing.some(role => item.roles.includes(role)) || (missingSpecialCfo && item.specialCfo));
+      if (candidates.some(wrongBranch)) flags("Cabang penyetuju tidak sesuai dengan cabang transaksi.");
+      if (candidates.some(item => !wrongBranch(item) && unknownBranch(item))) flags("Cabang Kepala Cabang belum dapat dipastikan.");
+      if (candidates.some(item => !wrongBranch(item) && item.date !== null && item.date > row.date)) flags("Persetujuan diberikan setelah tanggal transfer.");
+      if (candidates.some(item => !wrongBranch(item) && (item.date === null || item.date === row.date))) flags("Waktu persetujuan sebelum transfer belum dapat dipastikan.");
+      if (pendingHold) flags("Bukti penolakan atau penahanan perlu diperiksa karena cabang atau waktu belum dapat dipastikan.", "Kebocoran dana");
+    }
+    if (missingSpecialCfo) {
       flags("Jamuan di atas " + format(config.entertainmentLimit) + " memerlukan persetujuan khusus CFO.");
     }
     if (!row.vendor && row.amount > config.employeeAccountLimit) {

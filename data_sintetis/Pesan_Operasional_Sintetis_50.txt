@@ -85,10 +85,10 @@ Koordinator Ops: Ada tagihan Rp 3.250.000 untuk pembersihan gudang pasca stok op
 Kepala Cabang Bandung: Mohon approval RM. Jadwal pembersihan sudah dikonfirmasi.
 RM: Saya acc, anggaran wilayah tersedia.
 
-[MSG-20 | 2026-11-24 07:30 | Email Internal]
-RM: Saya setujui INV-SYN-MDN-020 senilai Rp 8.875.000. Pembelian troli bisa dijadwalkan hari ini.
+[MSG-20 | 2026-11-23 17:30 | Email Internal]
+RM: Saya setujui INV-SYN-MDN-020 senilai Rp 8.875.000. Pembelian troli bisa dijadwalkan besok.
 
-[MSG-21 | 2026-11-24 07:45 | Email Internal]
+[MSG-21 | 2026-11-23 17:45 | Email Internal]
 RM: Saya setujui INV-SYN-SBY-019 sebesar Rp 7.200.000 sesuai nominal pada lampiran revisi.
 
 [MSG-22 | 2026-11-24 08:09 | WA Group Ops Medan]

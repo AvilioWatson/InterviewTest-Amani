@@ -12,7 +12,9 @@ const line = (id: number, amount: number, date = "2026-11-17", category = "ATK",
   ["TRX-" + id, date, "JKT", "INV-JKT-1", '"Vendor, ""Abadi"""', category, amount, account].join(",");
 const csv = (...rows: string[]) => [header, ...rows].join("\n");
 const message = (amount: number, ...actors: string[]) =>
-  "[MSG-01 | Email]\n" + actors.map(actor => actor + ": Approved untuk INV-JKT-1 Rp" + amount).join("\n");
+  "[MSG-01 | 2026-11-16 09:00 | Email]\n" + actors.map(actor =>
+    (actor === "Kepcab" ? "Kepcab Jakarta" : actor) + ": Approved untuk INV-JKT-1 Rp" + amount,
+  ).join("\n");
 
 test("total, normalisasi, dan daftar transaksi valid pada data contoh", async () => {
   const result = reconcile(sampleCsv, sampleLog);
@@ -86,4 +88,42 @@ test("pengajuan, penolakan, input rusak, dan instruksi di log tidak meloloskan t
     method: "POST", body: JSON.stringify({ csv: "header salah", log: "" }),
   }));
   assert.equal(response.status, 400);
+});
+
+test("negasi persetujuan tetap memblokir pembayaran meski ada bukti persetujuan sebelumnya", () => {
+  for (const statement of ["belum disetujui", "tidak saya setujui", "belum saya approve", "tidak dapat di-ACC", "nggak acc"]) {
+    const log = message(10_000, "Kepcab") + "\n\n[MSG-02 | 2026-11-16 10:00 | Email]\n" +
+      "Kepcab Jakarta: INV-JKT-1 Rp10.000 " + statement + ".";
+    const [row] = reconcile(csv(line(1, 10_000)), log).transactions;
+    assert.equal(row.status, "ANOMALI", statement);
+    assert.ok(row.reasons.includes("Persetujuan ditolak atau pembayaran ditahan."), statement);
+  }
+});
+
+test("persetujuan Kepala Cabang harus berasal dari cabang transaksi", () => {
+  const bank = csv(line(1, 3_000_000));
+  const [otherBranch] = reconcile(bank, message(3_000_000, "Kepcab Bandung", "RM")).transactions;
+  assert.equal(otherBranch.status, "ANOMALI");
+  assert.ok(otherBranch.reasons.includes("Cabang penyetuju tidak sesuai dengan cabang transaksi."));
+  const [unverified] = reconcile(bank, message(3_000_000, "Kepala Cabang (Dian)", "RM")).transactions;
+  assert.equal(unverified.status, "ANOMALI");
+  assert.ok(unverified.reasons.includes("Cabang Kepala Cabang belum dapat dipastikan."));
+  const [correctBranch] = reconcile(bank, message(3_000_000, "Kepala Cabang JKT (Dian)", "RM")).transactions;
+  assert.equal(correctBranch.status, "VALID");
+});
+
+test("waktu persetujuan harus dapat dibuktikan sebelum tanggal transfer", () => {
+  const bank = csv(line(1, 10_000));
+  const original = message(10_000, "Kepcab");
+  const [late] = reconcile(bank, original.replace("2026-11-16", "2026-11-18")).transactions;
+  assert.equal(late.status, "ANOMALI");
+  assert.ok(late.reasons.includes("Persetujuan diberikan setelah tanggal transfer."));
+  for (const timestamp of ["2026-11-17 08:00 | ", "2026-11-31 09:00 | ", ""]) {
+    const [unverified] = reconcile(bank, original.replace("2026-11-16 09:00 | ", timestamp)).transactions;
+    assert.equal(unverified.status, "ANOMALI");
+    assert.ok(unverified.reasons.includes("Waktu persetujuan sebelum transfer belum dapat dipastikan."));
+    assert.deepEqual(unverified.evidenceIds, ["MSG-01"]);
+  }
+  const [earlier] = reconcile(bank, original).transactions;
+  assert.equal(earlier.status, "VALID");
 });
