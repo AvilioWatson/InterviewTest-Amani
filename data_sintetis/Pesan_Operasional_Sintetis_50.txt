@@ -1,0 +1,228 @@
+[MSG-01 | 2026-11-22 08:00 | WA Group Ops Jakarta]
+Admin Ops: Mohon cek pengajuan isi ulang stok kertas dan map arsip dari CV Kertas Nusa Demo. Invoice INV-SYN-JKT-001, total 1,85 juta.
+Kepcab Jakarta: Saya setuju, teruskan ke Finance.
+
+[MSG-02 | 2026-11-22 08:03 | WA Group Ops Bandung]
+PIC Operasional: Untuk penggantian biaya bongkar muat, Staf Demo Bandung 01 kirim invoice INV-SYN-BDG-010 senilai Rp 5.000.001.
+Kepala Cabang Bandung: Disetujui dari cabang. Silakan masuk jadwal pembayaran.
+RM: Saya acc, anggaran wilayah tersedia.
+
+[MSG-03 | 2026-11-22 09:07 | Email Internal]
+Staf Gudang: Berkas INV-SYN-BDG-002 dari CV Rute Parahyangan Demo sudah masuk. Ini untuk pengiriman display ke tiga gerai, biayanya Rp 2.500.000.
+Kepala Cabang Bandung: Sudah saya acc. Bukti penerimaan ada di folder cabang.
+
+[MSG-04 | 2026-11-22 10:14 | WA Group Ops Surabaya]
+Koordinator Ops: Ada tagihan Rp 2.500.001 untuk kalibrasi timbangan gudang. Referensi INV-SYN-SBY-003 atas nama CV Mesin Pesisir Demo.
+Kepcab Surabaya: Saya setujui pembayaran ini. Mohon arsipkan bukti transfer.
+
+[MSG-05 | 2026-11-22 11:21 | WA Group Ops Medan]
+Admin Cabang: Mohon arahan pencairan Rp 10.000.000 untuk sewa gudang transit pekan ini (PT Ruang Utara Demo, INV-SYN-MDN-004).
+Kepala Cabang Medan: Approved, tagihan sudah saya cek.
+RM: Disetujui. Lanjutkan proses Finance.
+
+[MSG-06 | 2026-11-22 12:28 | Email Internal]
+PIC Operasional: Untuk pengadaan rak penyimpanan, PT Rak Arunika Demo kirim invoice INV-SYN-JKT-005 senilai Rp 10.000.001.
+Kepcab Jakarta: Disetujui dari cabang. Silakan masuk jadwal pembayaran.
+Regional Manager: Setuju. Masukkan ke jadwal transfer berikutnya.
+
+[MSG-07 | 2026-11-22 13:35 | WA Group Ops Bandung]
+Admin Ops: Mohon cek pengajuan makan siang saat rapat mitra dari Kedai Pinus Demo. Invoice INV-SYN-BDG-006, total Rp 1.500.000.
+Kepala Cabang Bandung: Saya setuju, teruskan ke Finance.
+
+[MSG-08 | 2026-11-22 14:42 | WA Group Ops Surabaya]
+Staf Gudang: Berkas INV-SYN-SBY-007 dari Dapur Tanjung Demo sudah masuk. Ini untuk jamuan evaluasi distributor, biayanya Rp 1.500.001.
+Kepcab Surabaya: Sudah saya acc. Bukti penerimaan ada di folder cabang.
+
+[MSG-09 | 2026-11-22 15:49 | Email Internal]
+Koordinator Ops: Ada tagihan Rp 1.875.000 untuk makan malam dengan mitra ritel. Referensi INV-SYN-MDN-008 atas nama Rumah Makan Deli Demo.
+Kepala Cabang Medan: Saya setujui pembayaran ini. Mohon arsipkan bukti transfer.
+CFO: Persetujuan khusus jamuan saya setujui. Simpan daftar peserta rapat.
+
+[MSG-10 | 2026-11-22 16:56 | WA Group Ops Jakarta]
+Admin Cabang: Mohon arahan pencairan 5 juta untuk penggantian talangan operasional (Staf Demo Jakarta 01, INV-SYN-JKT-009).
+Kepcab Jakarta: Approved, tagihan sudah saya cek.
+Regional Manager: Setuju. Masukkan ke jadwal transfer berikutnya.
+
+[MSG-11 | 2026-11-23 08:06 | WA Group Ops Surabaya]
+Admin Cabang: Mohon arahan pencairan Rp 7.450.000 untuk angkut stok promosi antargudang (PT Lintas Delta Demo, INV-SYN-SBY-019).
+Kepcab Surabaya: Approved, tagihan sudah saya cek.
+Regional Manager: Approved. Saya sudah cek pos biayanya.
+
+[MSG-12 | 2026-11-23 09:10 | Email Internal]
+Admin Ops: Mohon cek pengajuan perbaikan motor pintu gudang dari CV Teknik Dermaga Demo. Invoice INV-SYN-SBY-011, total Rp 5.000.000.
+Kepcab Surabaya: Saya setuju, teruskan ke Finance.
+Regional Manager: Approved. Saya sudah cek pos biayanya.
+
+[MSG-13 | 2026-11-23 09:13 | Email Internal]
+PIC Operasional: Untuk pembelian troli lipat, PT Saka Utara Demo kirim invoice INV-SYN-MDN-020 senilai Rp 8.875.000.
+Kepala Cabang Medan: Disetujui dari cabang. Silakan masuk jadwal pembayaran.
+
+[MSG-14 | 2026-11-23 10:17 | WA Group Ops Medan]
+Staf Gudang: Berkas INV-SYN-MDN-012 dari CV Sejuk Deli Demo sudah masuk. Ini untuk servis pendingin ruang sortir, biayanya Rp 5.000.000.
+Kepala Cabang Medan: Sudah saya acc. Bukti penerimaan ada di folder cabang.
+RM: Disetujui. Lanjutkan proses Finance.
+
+[MSG-15 | 2026-11-23 11:24 | WA Group Ops Jakarta]
+Koordinator Ops: Ada tagihan 4 juta untuk pengiriman barang retur. Referensi INV-SYN-JKT-013 atas nama CV Transit Cakra Demo.
+Kepcab Jakarta: Saya setujui pembayaran ini. Mohon arsipkan bukti transfer.
+Regional Manager: Setuju. Masukkan ke jadwal transfer berikutnya.
+
+[MSG-16 | 2026-11-23 12:31 | Email Internal]
+Admin Cabang: Mohon arahan pencairan Rp 4.000.000 untuk angkut rak ke gerai baru (CV Jalur Ranca Demo, INV-SYN-BDG-014).
+Kepala Cabang Bandung: Approved, tagihan sudah saya cek.
+RM: Saya acc, anggaran wilayah tersedia.
+
+[MSG-17 | 2026-11-23 13:38 | WA Group Ops Surabaya]
+PIC Operasional: Untuk pembelian label rak, Toko Label Candra Demo kirim invoice INV-SYN-SBY-015 senilai Rp 925.000.
+Kepcab Surabaya: Tahan dulu. Jumlah barang pada berita acara masih perlu dicek.
+
+[MSG-18 | 2026-11-23 14:45 | WA Group Ops Medan]
+Admin Ops: Mohon cek pengajuan penggantian pompa air dari CV Bengkel Mutiara Demo. Invoice INV-SYN-MDN-016, total Rp 1.350.000.
+Kepala Cabang Medan: Saya tolak. Pekerjaan ulang masih tercakup garansi vendor.
+
+[MSG-19 | 2026-11-23 16:59 | WA Group Ops Bandung]
+Koordinator Ops: Ada tagihan Rp 3.250.000 untuk pembersihan gudang pasca stok opname. Referensi INV-SYN-BDG-018 atas nama CV Bersih Lembang Demo.
+Kepala Cabang Bandung: Mohon approval RM. Jadwal pembersihan sudah dikonfirmasi.
+RM: Saya acc, anggaran wilayah tersedia.
+
+[MSG-20 | 2026-11-24 07:30 | Email Internal]
+RM: Saya setujui INV-SYN-MDN-020 senilai Rp 8.875.000. Pembelian troli bisa dijadwalkan hari ini.
+
+[MSG-21 | 2026-11-24 07:45 | Email Internal]
+RM: Saya setujui INV-SYN-SBY-019 sebesar Rp 7.200.000 sesuai nominal pada lampiran revisi.
+
+[MSG-22 | 2026-11-24 08:09 | WA Group Ops Medan]
+Koordinator Ops: Ada tagihan Rp 1.395.000 untuk peti kayu untuk barang pecah belah. Referensi INV-SYN-MDN-028 atas nama CV Peti Tangguh Demo.
+Kepala Cabang Medan: Saya setujui pembayaran ini. Mohon arsipkan bukti transfer.
+
+[MSG-23 | 2026-11-24 09:16 | Email Internal]
+Admin Cabang: Mohon arahan pencairan 5,825 juta untuk ganti baterai UPS kasir (CV Listrik Bening Demo, INV-SYN-JKT-029).
+Kepcab Jakarta: Approved, tagihan sudah saya cek.
+Regional Manager: Setuju. Masukkan ke jadwal transfer berikutnya.
+
+[MSG-24 | 2026-11-24 10:20 | WA Group Ops Jakarta]
+Admin Ops: Mohon cek pengajuan perpanjangan sewa gudang satelit dari PT Sentra Kencana Demo. Invoice INV-SYN-JKT-021, total 12,6 juta.
+Kepcab Jakarta: Saya setuju, teruskan ke Finance.
+Regional Manager: Setuju. Masukkan ke jadwal transfer berikutnya.
+Direktur Keuangan: Disetujui. Mohon catat pada laporan mingguan.
+
+[MSG-25 | 2026-11-24 10:23 | WA Group Ops Bandung]
+PIC Operasional: Untuk tambah stok formulir serah terima, Toko Tulis Karsa Demo kirim invoice INV-SYN-BDG-030 senilai Rp 635.000.
+Kepala Cabang Bandung: Disetujui dari cabang. Silakan masuk jadwal pembayaran.
+
+[MSG-26 | 2026-11-24 11:27 | WA Group Ops Bandung]
+Staf Gudang: Berkas INV-SYN-BDG-022 dari PT Daya Purnama Demo sudah masuk. Ini untuk pembelian generator cadangan, biayanya Rp 11.350.000.
+Kepala Cabang Bandung: Sudah saya acc. Bukti penerimaan ada di folder cabang.
+RM: Saya acc, anggaran wilayah tersedia.
+CFO: Saya setujui. Simpan dokumen pendukung bersama bukti transfer.
+
+[MSG-27 | 2026-11-24 12:34 | Email Internal]
+Koordinator Ops: Ada tagihan Rp 3.125.000 untuk ganti bantalan konveyor. Referensi INV-SYN-SBY-023 atas nama CV Mesin Bahari Demo.
+Kepcab Surabaya: Saya setujui pembayaran ini. Mohon arsipkan bukti transfer.
+Regional Manager: Approved. Saya sudah cek pos biayanya.
+
+[MSG-28 | 2026-11-24 13:41 | WA Group Ops Medan]
+Admin Cabang: Mohon arahan pencairan Rp 245.000 untuk isi ulang tinta stempel dan spidol (Toko Pena Salak Demo, INV-SYN-MDN-024).
+Kepala Cabang Medan: Approved, tagihan sudah saya cek.
+
+[MSG-29 | 2026-11-24 14:48 | WA Group Ops Jakarta]
+PIC Operasional: Untuk beli disinfektan dan sarung tangan, CV Kilap Loka Demo kirim invoice INV-SYN-JKT-025 senilai 0,84 juta.
+Kepcab Jakarta: Disetujui dari cabang. Silakan masuk jadwal pembayaran.
+
+[MSG-30 | 2026-11-24 15:55 | Email Internal]
+Admin Ops: Mohon cek pengajuan distribusi paket promosi akhir bulan dari CV Kirim Citarum Demo. Invoice INV-SYN-BDG-026, total Rp 4.650.000.
+Kepala Cabang Bandung: Saya setuju, teruskan ke Finance.
+RM: Saya acc, anggaran wilayah tersedia.
+
+[MSG-31 | 2026-11-24 16:02 | WA Group Ops Surabaya]
+Staf Gudang: Berkas INV-SYN-SBY-027 dari Bistro Semburat Demo sudah masuk. Ini untuk jamuan rapat kontrak distribusi, biayanya Rp 2.235.000.
+Kepcab Surabaya: Sudah saya acc. Bukti penerimaan ada di folder cabang.
+CFO: Persetujuan khusus jamuan saya setujui. Simpan daftar peserta rapat.
+
+[MSG-32 | 2026-11-25 08:12 | WA Group Ops Jakarta]
+Staf Gudang: Berkas INV-SYN-JKT-037 dari Staf Demo Jakarta 02 sudah masuk. Ini untuk penggantian biaya tol dan parkir, biayanya 1,85 juta.
+Kepcab Jakarta: Sudah saya acc. Bukti penerimaan ada di folder cabang.
+
+[MSG-33 | 2026-11-25 09:19 | Email Internal]
+Koordinator Ops: Ada tagihan Rp 2.940.000 untuk perbaikan pintu gulung gerai. Referensi INV-SYN-BDG-038 atas nama CV Tukang Pasir Demo.
+Kepala Cabang Bandung: Saya setujui pembayaran ini. Mohon arsipkan bukti transfer.
+
+[MSG-34 | 2026-11-25 10:26 | WA Group Ops Surabaya]
+Admin Cabang: Mohon arahan pencairan Rp 4.700.000 untuk pengadaan alat ukur suhu (PT Ukur Jaladri Demo, INV-SYN-SBY-039).
+Kepcab Surabaya: Approved, tagihan sudah saya cek.
+Regional Manager: Approved. Saya sudah cek pos biayanya.
+
+[MSG-35 | 2026-11-25 11:30 | WA Group Ops Surabaya]
+Admin Ops: Mohon cek pengajuan konsumsi koordinasi mitra dari Kantin Seruni Demo. Invoice INV-SYN-SBY-031, total Rp 500.000.
+Kepcab Surabaya: Saya setuju, teruskan ke Finance.
+
+[MSG-36 | 2026-11-25 11:33 | WA Group Ops Medan]
+PIC Operasional: Untuk sewa ruang pelatihan staf, PT Ruko Pala Demo kirim invoice INV-SYN-MDN-040 senilai Rp 3.125.000.
+Kepala Cabang Medan: Disetujui dari cabang. Silakan masuk jadwal pembayaran.
+RM: Disetujui. Lanjutkan proses Finance.
+
+[MSG-37 | 2026-11-25 12:37 | Email Internal]
+Staf Gudang: Berkas INV-SYN-MDN-032 dari CV Angkut Rimba Demo sudah masuk. Ini untuk pemindahan stok ke gudang cadangan, biayanya Rp 5.300.000.
+Kepala Cabang Medan: Sudah saya acc. Bukti penerimaan ada di folder cabang.
+RM: Disetujui. Lanjutkan proses Finance.
+
+[MSG-38 | 2026-11-25 13:44 | WA Group Ops Jakarta]
+Koordinator Ops: Ada tagihan Rp 2.500.001 untuk pasokan kemasan pesanan daring. Referensi INV-SYN-JKT-033 atas nama CV Karton Layar Demo.
+Kepcab Jakarta: Saya setujui pembayaran ini. Mohon arsipkan bukti transfer.
+Regional Manager: Setuju. Masukkan ke jadwal transfer berikutnya.
+
+[MSG-39 | 2026-11-25 14:51 | WA Group Ops Bandung]
+Admin Cabang: Mohon arahan pencairan Rp 10.000.001 untuk sewa ruang staging tambahan (PT Halaman Reka Demo, INV-SYN-BDG-034).
+Kepala Cabang Bandung: Approved, tagihan sudah saya cek.
+RM: Saya acc, anggaran wilayah tersedia.
+CFO: Saya setujui. Simpan dokumen pendukung bersama bukti transfer.
+
+[MSG-40 | 2026-11-25 15:58 | Email Internal]
+PIC Operasional: Untuk servis ruang pendingin, CV Salju Pesisir Demo kirim invoice INV-SYN-SBY-035 senilai Rp 5.000.001.
+Kepcab Surabaya: Disetujui dari cabang. Silakan masuk jadwal pembayaran.
+Regional Manager: Approved. Saya sudah cek pos biayanya.
+
+[MSG-41 | 2026-11-25 16:05 | WA Group Ops Medan]
+Admin Ops: Mohon cek pengajuan jamuan penutupan audit pemasok dari Restoran Taman Sagu Demo. Invoice INV-SYN-MDN-036, total Rp 1.500.001.
+Kepala Cabang Medan: Saya setuju, teruskan ke Finance.
+CFO: Persetujuan khusus jamuan saya setujui. Simpan daftar peserta rapat.
+
+[MSG-42 | 2026-11-26 08:15 | WA Group Ops Bandung]
+Admin Ops: Mohon cek pengajuan pemasangan papan petunjuk gudang dari CV Gema Kota Demo. Invoice INV-SYN-BDG-046, total Rp 2.800.000.
+Kepala Cabang Bandung: Saya setuju, teruskan ke Finance.
+RM: Saya acc, anggaran wilayah tersedia.
+
+[MSG-43 | 2026-11-26 09:22 | Email Internal]
+Staf Gudang: Berkas INV-SYN-SBY-047 dari CV Kabel Lazuardi Demo sudah masuk. Ini untuk penggantian kabel pemindai, biayanya Rp 795.000.
+Kepcab Surabaya: Sudah saya acc. Bukti penerimaan ada di folder cabang.
+
+[MSG-44 | 2026-11-26 10:29 | WA Group Ops Medan]
+Koordinator Ops: Ada tagihan Rp 7.550.000 untuk sewa area transit bongkar muat. Referensi INV-SYN-MDN-048 atas nama PT Lahan Kenari Demo.
+Kepala Cabang Medan: Saya setujui pembayaran ini. Mohon arsipkan bukti transfer.
+RM: Disetujui. Lanjutkan proses Finance.
+
+[MSG-45 | 2026-11-26 12:40 | Email Internal]
+Admin Ops: Mohon cek pengajuan pasokan pelindung paket dari CV Busa Pagi Demo. Invoice INV-SYN-JKT-041, total 2,03 juta.
+Kepcab Jakarta: Saya setuju, teruskan ke Finance.
+
+[MSG-46 | 2026-11-26 13:47 | WA Group Ops Bandung]
+Staf Gudang: Berkas INV-SYN-BDG-042 dari PT Kargo Lereng Demo sudah masuk. Ini untuk pengiriman stok untuk pembukaan gerai, biayanya Rp 9.900.000.
+Kepala Cabang Bandung: Sudah saya acc. Bukti penerimaan ada di folder cabang.
+RM: Saya acc, anggaran wilayah tersedia.
+
+[MSG-47 | 2026-11-26 14:54 | WA Group Ops Surabaya]
+Koordinator Ops: Ada tagihan Rp 3.600.000 untuk jamuan negosiasi kontrak distributor. Referensi INV-SYN-SBY-043 atas nama Resto Taman Ombak Demo.
+Kepcab Surabaya: Saya setujui pembayaran ini. Mohon arsipkan bukti transfer.
+Regional Manager: Approved. Saya sudah cek pos biayanya.
+
+[MSG-48 | 2026-11-26 15:01 | Email Internal]
+Admin Cabang: Mohon arahan pencairan Rp 1.495.000 untuk pembersihan area penerimaan barang (CV Sapu Senja Demo, INV-SYN-MDN-044).
+Kepala Cabang Medan: Approved, tagihan sudah saya cek.
+
+[MSG-49 | 2026-11-26 16:08 | WA Group Ops Jakarta]
+PIC Operasional: Untuk pengadaan lemari arsip tahan api, PT Koridor Jaya Demo kirim invoice INV-SYN-JKT-045 senilai 10,95 juta.
+Kepcab Jakarta: Saya dan RM sudah setuju. Dokumen pengadaan sudah lengkap.
+Direktur Keuangan: Disetujui. Mohon catat pada laporan mingguan.
+
+[MSG-50 | 2026-11-27 16:40 | WA Group Ops Jakarta]
+Admin Demo: Formulir penggantian biaya memuat kolom NIK dan rekening: 0000000000 (kode dummy untuk simulasi).

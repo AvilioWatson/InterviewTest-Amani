@@ -1,0 +1,51 @@
+trx_id,tanggal,cabang,no_invoice,penerima,kategori,nominal,tipe_rekening
+TRX-SYN-001,2026-11-23,Jakarta,INV-SYN-JKT-001,CV Kertas Nusa Demo,ATK,1850000,Vendor
+TRX-SYN-002,23/11/2026,bdg,INV-SYN-BDG-002,CV Rute Parahyangan Demo,Pengiriman,2.500.000,Vendor
+TRX-SYN-003,23-Nov-2026,SBY,INV-SYN-SBY-003,CV Mesin Pesisir Demo,Servis,Rp 2.500.001,Vendor
+TRX-SYN-004,2026-11-23,Medan,INV-SYN-MDN-004,PT Ruang Utara Demo,Sewa,10000000,Vendor
+TRX-SYN-005,23/11/2026,JKT,INV-SYN-JKT-005,PT Rak Arunika Demo,Peralatan,10.000.001,Vendor
+TRX-SYN-006,23-Nov-2026,bdg,INV-SYN-BDG-006,Kedai Pinus Demo,Jamuan,Rp 1.500.000,Vendor
+TRX-SYN-007,2026-11-23,Surabaya,INV-SYN-SBY-007,Dapur Tanjung Demo,Jamuan,1500001,Vendor
+TRX-SYN-008,23/11/2026,mdn,INV-SYN-MDN-008,Rumah Makan Deli Demo,Jamuan,1.875.000,Vendor
+TRX-SYN-009,23-Nov-2026,JKT,INV-SYN-JKT-009,Staf Demo Jakarta 01,Reimburse,Rp 5.000.000,Pribadi
+TRX-SYN-010,2026-11-23,Bandung,INV-SYN-BDG-010,Staf Demo Bandung 01,Reimburse,5000001,Pribadi
+TRX-SYN-011,24/11/2026,SBY,INV-SYN-SBY-011,CV Teknik Dermaga Demo,Servis,5.006.500,Vendor
+TRX-SYN-012,24-Nov-2026,mdn,INV-SYN-MDN-012,CV Sejuk Deli Demo,Servis,Rp 5.006.501,Vendor
+TRX-SYN-013,2026-11-24,Jakarta,INV-SYN-JKT-013,CV Transit Cakra Demo,Pengiriman,3993500,Vendor
+TRX-SYN-014,24/11/2026,bdg,INV-SYN-BDG-014,CV Jalur Ranca Demo,Pengiriman,3.993.499,Vendor
+TRX-SYN-015,24-Nov-2026,SBY,INV-SYN-SBY-015,Toko Label Candra Demo,ATK,Rp 925.000,Vendor
+TRX-SYN-016,2026-11-24,Medan,INV-SYN-MDN-016,CV Bengkel Mutiara Demo,Servis,1350000,Vendor
+TRX-SYN-017,24/11/2026,JKT,INV-SYN-JKT-017,CV Kotak Jati Demo,Kemasan,1.675.000,Vendor
+TRX-SYN-018,24-Nov-2026,bdg,INV-SYN-BDG-018,CV Bersih Lembang Demo,Kebersihan,Rp 3.250.000,Vendor
+TRX-SYN-019,2026-11-24,Surabaya,INV-SYN-SBY-019,PT Lintas Delta Demo,Pengiriman,7450000,Vendor
+TRX-SYN-020,24/11/2026,mdn,INV-SYN-MDN-020,PT Saka Utara Demo,Peralatan,8.875.000,Vendor
+TRX-SYN-021,25-Nov-2026,JKT,INV-SYN-JKT-021,PT Sentra Kencana Demo,Sewa,Rp 12.600.000,Vendor
+TRX-SYN-022,2026-11-25,Bandung,INV-SYN-BDG-022,PT Daya Purnama Demo,Peralatan,11350000,Vendor
+TRX-SYN-023,25/11/2026,SBY,INV-SYN-SBY-023,CV Mesin Bahari Demo,Servis,3.125.000,Vendor
+TRX-SYN-024,25-Nov-2026,mdn,INV-SYN-MDN-024,Toko Pena Salak Demo,ATK,Rp 245.000,Vendor
+TRX-SYN-025,2026-11-25,Jakarta,INV-SYN-JKT-025,CV Kilap Loka Demo,Kebersihan,840000,Vendor
+TRX-SYN-026,25/11/2026,bdg,INV-SYN-BDG-026,CV Kirim Citarum Demo,Pengiriman,4.650.000,Vendor
+TRX-SYN-027,25-Nov-2026,SBY,INV-SYN-SBY-027,Bistro Semburat Demo,Jamuan,Rp 2.235.000,Vendor
+TRX-SYN-028,2026-11-25,Medan,INV-SYN-MDN-028,CV Peti Tangguh Demo,Kemasan,1395000,Vendor
+TRX-SYN-029,25/11/2026,JKT,INV-SYN-JKT-029,CV Listrik Bening Demo,Servis,5.825.000,Vendor
+TRX-SYN-030,25-Nov-2026,bdg,INV-SYN-BDG-030,Toko Tulis Karsa Demo,ATK,Rp 635.000,Vendor
+TRX-SYN-031,2026-11-26,Surabaya,INV-SYN-SBY-031,Kantin Seruni Demo,Jamuan,500000,Vendor
+TRX-SYN-032,26/11/2026,mdn,INV-SYN-MDN-032,CV Angkut Rimba Demo,Pengiriman,5.300.000,Vendor
+TRX-SYN-033,26-Nov-2026,JKT,INV-SYN-JKT-033,CV Karton Layar Demo,Kemasan,Rp 2.500.001,Vendor
+TRX-SYN-034,2026-11-26,Bandung,INV-SYN-BDG-034,PT Halaman Reka Demo,Sewa,10000001,Vendor
+TRX-SYN-035,26/11/2026,SBY,INV-SYN-SBY-035,CV Salju Pesisir Demo,Servis,5.000.001,Vendor
+TRX-SYN-036,26-Nov-2026,mdn,INV-SYN-MDN-036,Restoran Taman Sagu Demo,Jamuan,Rp 1.500.001,Vendor
+TRX-SYN-037,2026-11-26,Jakarta,INV-SYN-JKT-037,Staf Demo Jakarta 02,Reimburse,1850000,Pribadi
+TRX-SYN-038,26/11/2026,bdg,INV-SYN-BDG-038,CV Tukang Pasir Demo,Servis,2.940.000,Vendor
+TRX-SYN-039,26-Nov-2026,SBY,INV-SYN-SBY-039,PT Ukur Jaladri Demo,Peralatan,Rp 4.700.000,Vendor
+TRX-SYN-040,2026-11-26,Medan,INV-SYN-MDN-040,PT Ruko Pala Demo,Sewa,3125000,Vendor
+TRX-SYN-041,27/11/2026,JKT,INV-SYN-JKT-041,CV Busa Pagi Demo,Kemasan,2.030.000,Vendor
+TRX-SYN-042,27-Nov-2026,bdg,INV-SYN-BDG-042,PT Kargo Lereng Demo,Pengiriman,Rp 9.900.000,Vendor
+TRX-SYN-043,2026-11-27,Surabaya,INV-SYN-SBY-043,Resto Taman Ombak Demo,Jamuan,3600000,Vendor
+TRX-SYN-044,27/11/2026,mdn,INV-SYN-MDN-044,CV Sapu Senja Demo,Kebersihan,1.495.000,Vendor
+TRX-SYN-045,27-Nov-2026,JKT,INV-SYN-JKT-045,PT Koridor Jaya Demo,Peralatan,Rp 10.950.000,Vendor
+TRX-SYN-046,2026-11-27,Bandung,INV-SYN-BDG-046,CV Gema Kota Demo,Operasional,2800000,Vendor
+TRX-SYN-047,27/11/2026,SBY,INV-SYN-SBY-047,CV Kabel Lazuardi Demo,Servis,795.000,Vendor
+TRX-SYN-048,27-Nov-2026,mdn,INV-SYN-MDN-048,PT Lahan Kenari Demo,Sewa,Rp 7.550.000,Vendor
+TRX-SYN-049,2026-11-27,Jakarta,INV-SYN-JKT-001,CV Kertas Nusa Demo,ATK,1850000,Vendor
+TRX-SYN-050,27/11/2026,SBY,INV-SYN-SBY-023,CV Mesin Bahari Demo,Servis,3.125.000,Vendor
