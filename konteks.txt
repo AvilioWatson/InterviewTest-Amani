@@ -1,0 +1,51 @@
+KONTEKS TES PRAKTIK SOFTWARE ENGINEER INTERN AMANI GROUP INDONESIA
+
+Sumber
+1. Soal_Tes_Software_Engineer_Intern_Amani.pdf, halaman 1–2.
+Kedua berkas input berada di internship_challenge/:
+- 2. Mutasi_Bank_Minggu3.csv — 12 baris mutasi bank menurut soal.
+- 3. Pesan_Operasional.txt — 11 log WhatsApp dan email menurut soal.
+CSV dan log telah dipetakan di plan.md. Acuan awal mencakup 12 transaksi senilai Rp59.756.500.
+
+Tujuan tes
+Bangun aplikasi web internal lokal dan mesin rekonsiliasi untuk Finance PT Nusantara Niaga Sejahtera (NNS), perusahaan ritel dan distribusi fiktif dengan empat cabang (Jakarta, Bandung, Surabaya, Medan). Aplikasi memverifikasi pencairan dana operasional mingguan dengan mencocokkan mutasi bank yang formatnya tidak seragam dengan log persetujuan berbahasa sehari-hari. Penilaian berfokus pada akurasi perhitungan, kerapian arsitektur, penanganan data kotor atau berbahaya, kemudahan mengubah aturan, dan kesiapan demo untuk pengguna nonteknis.
+
+Waktu dan alat
+Waktu pengerjaan di tempat 120 menit, dilanjutkan 30 menit interview dan demo langsung. Alokasi dalam soal sekitar 35 menit untuk engine dan tes, 70 menit untuk aplikasi web, dan 15 menit untuk NOTES.md. Penggunaan AI dan akses internet diizinkan. Pilihan stack engine yang dicontohkan adalah TypeScript/Node.js atau Python.
+
+Aturan wajib SOP-FIN-04
+1. Nominal sampai dengan Rp2.500.000 membutuhkan persetujuan Kepala Cabang.
+2. Nominal di atas Rp2.500.000 sampai dengan Rp10.000.000 membutuhkan Kepala Cabang dan Regional Manager (RM).
+3. Nominal di atas Rp10.000.000 membutuhkan Kepala Cabang, RM, dan Direktur Keuangan (CFO).
+4. Setiap transaksi harus memiliki persetujuan berstatus disetujui. Selisih antara nominal bank dan nominal persetujuan ditoleransi sampai dengan Rp6.500.
+5. Nomor invoice yang sama tidak boleh dibayar lebih dari satu kali.
+6. Entertain atau Jamuan di atas Rp1.500.000 per transaksi membutuhkan persetujuan khusus CFO.
+7. Pencairan di atas Rp5.000.000 wajib langsung ke rekening vendor dan dilarang masuk ke rekening pribadi karyawan.
+
+Bagian 1 — Engine rekonsiliasi dan tes otomatis
+- Normalisasi tanggal ke YYYY-MM-DD, nama cabang ke Jakarta/Bandung/Surabaya/Medan, dan nominal ke integer rupiah.
+- Ekstrak nomor invoice, nominal yang disetujui, daftar penyetuju, status persetujuan, dan catatan kejanggalan dari log.
+- Pisahkan aturan deterministik ke modul tersendiri. Simpan ambang SOP di konfigurasi atau konstanta terpusat supaya mudah diubah.
+- Simpan hasil ke output/reconciliation_result.csv atau output/reconciliation_result.json, dengan status VALID/ANOMALI, kategori risiko (kebocoran dana langsung atau pelanggaran prosedur), dan alasan detail.
+- Siapkan 4–5 unit test otomatis sesuai arahan soal. Cakup perhitungan total, deteksi duplikat, batas toleransi Rp6.500, dan penolakan kasus tepi kritis.
+
+Bagian 2 — Aplikasi web lokal
+- Muat data bawaan tes secara langsung. Dukung unggah atau tempel CSV mutasi dan teks pesan operasional baru.
+- Tampilkan jumlah transaksi, total nilai mutasi keseluruhan dan per cabang, total nilai VALID dan ANOMALI, serta pemisahan risiko kebocoran kas dan pelanggaran SOP.
+- Tampilkan semua transaksi, filter status (Semua/VALID/ANOMALI), filter cabang, dan alasan anomali yang mudah dibaca.
+- Sediakan tombol untuk membuat dan menyalin draf WhatsApp atau email tindak lanjut per cabang untuk setiap transaksi bermasalah.
+- Tampilkan peringatan nonfinansial atas data sensitif atau kejanggalan keamanan pada log mentah tanpa membuka nilai sensitif.
+
+Bagian 3 — NOTES.md (maksimal satu halaman)
+1. Ringkasan untuk CFO meliputi angka total, temuan utama, dan temuan keamanan atau kejanggalan pada data mentah.
+2. Jelaskan pembagian kode deterministik dan LLM, serta tiga mitigasi teknis untuk penggunaan produksi di 15 cabang dengan data asli seperti KTP, nomor rekening, dan mutasi keuangan.
+3. Catat alat AI yang benar-benar dipakai, tiga contoh prompt atau instruksi penting, dan satu kejadian ketika AI keliru beserta koreksinya.
+
+Kesiapan interview dan demo
+Jalankan aplikasi di localhost dan siapkan perintah tes otomatis di terminal. Rapikan struktur proyek (src/, tests/, output/, NOTES.md, README.md) dan siapkan satu perubahan aturan bisnis secara langsung saat demo.
+
+REPOSITORI DAN STACK
+Folder kerja: InterviewTest-Amani.
+GitHub: https://github.com/AvilioWatson/InterviewTest-Amani
+Stack: Next.js App Router, TypeScript, parser CSV lokal, dan node:test pada Node.js 24.
+Data soal tetap berada di internship_challenge/ secara lokal. Urutan implementasi dan kasus uji ada di plan.md.

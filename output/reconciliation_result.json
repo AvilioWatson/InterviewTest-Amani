@@ -1,0 +1,241 @@
+{
+  "transactions": [
+    {
+      "id": "TRX-001",
+      "invoice": "INV-JKT-101",
+      "branch": "Jakarta",
+      "date": "2026-11-16",
+      "amount": 1850000,
+      "status": "VALID",
+      "risk": null,
+      "reasons": [],
+      "approvedAmount": 1850000,
+      "difference": 0,
+      "evidenceIds": [
+        "MSG-01"
+      ]
+    },
+    {
+      "id": "TRX-002",
+      "invoice": "INV-BDG-204",
+      "branch": "Bandung",
+      "date": "2026-11-16",
+      "amount": 4200000,
+      "status": "ANOMALI",
+      "risk": "Pelanggaran SOP",
+      "reasons": [
+        "Persetujuan belum lengkap dari Kepala Cabang."
+      ],
+      "approvedAmount": 4200000,
+      "difference": 0,
+      "evidenceIds": [
+        "MSG-02"
+      ]
+    },
+    {
+      "id": "TRX-003",
+      "invoice": "INV-SBY-088",
+      "branch": "Surabaya",
+      "date": "2026-11-16",
+      "amount": 2100000,
+      "status": "ANOMALI",
+      "risk": "Pelanggaran SOP",
+      "reasons": [
+        "Jamuan di atas Rp1.500.000 memerlukan persetujuan khusus CFO."
+      ],
+      "approvedAmount": 2100000,
+      "difference": 0,
+      "evidenceIds": [
+        "MSG-03"
+      ]
+    },
+    {
+      "id": "TRX-004",
+      "invoice": "INV-MDN-310",
+      "branch": "Medan",
+      "date": "2026-11-17",
+      "amount": 3506500,
+      "status": "VALID",
+      "risk": null,
+      "reasons": [],
+      "approvedAmount": 3500000,
+      "difference": 6500,
+      "evidenceIds": [
+        "MSG-04"
+      ]
+    },
+    {
+      "id": "TRX-005",
+      "invoice": "INV-JKT-101",
+      "branch": "Jakarta",
+      "date": "2026-11-17",
+      "amount": 1850000,
+      "status": "ANOMALI",
+      "risk": "Kebocoran dana",
+      "reasons": [
+        "Invoice sudah dibayar pada transaksi sebelumnya."
+      ],
+      "approvedAmount": 1850000,
+      "difference": 0,
+      "evidenceIds": [
+        "MSG-01"
+      ]
+    },
+    {
+      "id": "TRX-006",
+      "invoice": "INV-JKT-105",
+      "branch": "Jakarta",
+      "date": "2026-11-17",
+      "amount": 6500000,
+      "status": "ANOMALI",
+      "risk": "Pelanggaran SOP",
+      "reasons": [
+        "Persetujuan belum lengkap dari Kepala Cabang.",
+        "Pencairan di atas Rp5.000.000 wajib ke rekening vendor."
+      ],
+      "approvedAmount": 6500000,
+      "difference": 0,
+      "evidenceIds": [
+        "MSG-05"
+      ]
+    },
+    {
+      "id": "TRX-007",
+      "invoice": "INV-BDG-209",
+      "branch": "Bandung",
+      "date": "2026-11-18",
+      "amount": 12500000,
+      "status": "ANOMALI",
+      "risk": "Pelanggaran SOP",
+      "reasons": [
+        "Persetujuan belum lengkap dari CFO."
+      ],
+      "approvedAmount": 12500000,
+      "difference": 0,
+      "evidenceIds": [
+        "MSG-06"
+      ]
+    },
+    {
+      "id": "TRX-008",
+      "invoice": "INV-SBY-091",
+      "branch": "Surabaya",
+      "date": "2026-11-18",
+      "amount": 3200000,
+      "status": "ANOMALI",
+      "risk": "Kebocoran dana",
+      "reasons": [
+        "Selisih Rp900.000 melebihi toleransi Rp6.500.",
+        "Persetujuan belum lengkap dari RM."
+      ],
+      "approvedAmount": 2300000,
+      "difference": 900000,
+      "evidenceIds": [
+        "MSG-07"
+      ]
+    },
+    {
+      "id": "TRX-009",
+      "invoice": "INV-MDN-315",
+      "branch": "Medan",
+      "date": "2026-11-19",
+      "amount": 1900000,
+      "status": "ANOMALI",
+      "risk": "Kebocoran dana",
+      "reasons": [
+        "Persetujuan ditolak atau pembayaran ditahan."
+      ],
+      "approvedAmount": null,
+      "difference": null,
+      "evidenceIds": [
+        "MSG-08"
+      ]
+    },
+    {
+      "id": "TRX-010",
+      "invoice": "INV-SBY-095",
+      "branch": "Surabaya",
+      "date": "2026-11-19",
+      "amount": 4750000,
+      "status": "VALID",
+      "risk": null,
+      "reasons": [],
+      "approvedAmount": 4750000,
+      "difference": 0,
+      "evidenceIds": [
+        "MSG-09"
+      ]
+    },
+    {
+      "id": "TRX-011",
+      "invoice": "INV-JKT-112",
+      "branch": "Jakarta",
+      "date": "2026-11-20",
+      "amount": 15000000,
+      "status": "VALID",
+      "risk": null,
+      "reasons": [],
+      "approvedAmount": 15000000,
+      "difference": 0,
+      "evidenceIds": [
+        "MSG-10"
+      ]
+    },
+    {
+      "id": "TRX-012",
+      "invoice": "INV-BDG-215",
+      "branch": "Bandung",
+      "date": "2026-11-21",
+      "amount": 2400000,
+      "status": "ANOMALI",
+      "risk": "Kebocoran dana",
+      "reasons": [
+        "Bukti persetujuan tidak ditemukan."
+      ],
+      "approvedAmount": null,
+      "difference": null,
+      "evidenceIds": []
+    }
+  ],
+  "alerts": [
+    {
+      "messageId": "MSG-11",
+      "findings": [
+        "Data identitas pribadi",
+        "Nomor rekening",
+        "Instruksi yang mencoba mengubah hasil"
+      ]
+    }
+  ],
+  "summary": {
+    "count": 12,
+    "total": 59756500,
+    "valid": 25106500,
+    "overpayment": 900000,
+    "anomaly": 34650000,
+    "leakage": 9350000,
+    "procedure": 25300000,
+    "byBranch": [
+      {
+        "branch": "Jakarta",
+        "count": 4,
+        "total": 25200000
+      },
+      {
+        "branch": "Bandung",
+        "count": 3,
+        "total": 19100000
+      },
+      {
+        "branch": "Surabaya",
+        "count": 3,
+        "total": 10050000
+      },
+      {
+        "branch": "Medan",
+        "count": 2,
+        "total": 5406500
+      }
+    ]
+  }
+}

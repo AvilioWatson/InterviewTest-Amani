@@ -1,0 +1,7 @@
+{
+  "branchLimit": 2500000,
+  "regionalLimit": 10000000,
+  "transferTolerance": 6500,
+  "entertainmentLimit": 1500000,
+  "employeeAccountLimit": 5000000
+}

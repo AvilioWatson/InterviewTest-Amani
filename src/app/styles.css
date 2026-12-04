@@ -1,0 +1,37 @@
+:root { color-scheme: light; font-family: system-ui, sans-serif; color: #172a31; background: #f2f6f5; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1370px; margin: auto; padding: 28px clamp(16px, 4vw, 60px) 56px; }
+.top, .filters, .actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.top { justify-content: space-between; margin-bottom: 24px; }
+.company { margin: 0; color: #2d655b; font-weight: 700; }
+h1 { margin: 3px 0 0; font-size: clamp(26px, 5vw, 42px); letter-spacing: -.04em; }
+h2 { font-size: 18px; margin: 0 0 14px; }
+button, select, textarea { font: inherit; border: 1px solid #bccdca; border-radius: 7px; color: inherit; background: white; }
+button { cursor: pointer; padding: 8px 12px; }
+button:disabled { cursor: wait; opacity: .6; }
+.primary { background: #1a5d50; border-color: #1a5d50; color: white; }
+.panel, .alert, article { border-radius: 12px; padding: 17px; border: 1px solid #dce7e4; background: white; }
+.panel, .cards, .alert { margin: 12px 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(176px, 1fr)); gap: 12px; }
+.cards span, .branches span, small { display: block; color: #45615d; }
+.cards strong { font-size: 21px; margin-top: 5px; display: block; }
+.branches, .inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
+summary, label { font-weight: 650; }
+summary { cursor: pointer; }
+form, .inputs { margin-top: 12px; }
+label, input, textarea { display: block; }
+input, textarea { margin: 5px 0 12px; max-width: 100%; }
+textarea { width: 100%; padding: 8px; }
+select { margin: 0 0 0 7px; padding: 6px; }
+.table-scroll { margin-top: 14px; overflow: auto; }
+table { width: 100%; min-width: 820px; border-collapse: collapse; text-align: left; }
+th, td { padding: 11px 8px; border-bottom: 1px solid #e2e9e7; vertical-align: top; }
+th { background: #edf4f2; }
+td ul, .alert ul { margin: 0; padding-left: 18px; }
+.amount { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.valid, .anomali { border-radius: 5px; padding: 3px 6px; font-size: 12px; font-weight: 700; }
+.valid { color: #195640; background: #e1f4e9; }
+.anomali, .alert { color: #782809; background: #fff2e7; }
+.actions { gap: 5px; }
+.actions button { padding: 4px 7px; }
