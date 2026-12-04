@@ -21,7 +21,7 @@ export default function Dashboard() {
   const [files, setFiles] = useState<{ csv?: File; log?: File }>({});
   const [branch, setBranch] = useState("");
   const [status, setStatus] = useState("");
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useState<{ branch: string; body: string } | null>(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(true);
@@ -36,7 +36,7 @@ export default function Dashboard() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
       setResult(data);
-      setDraft("");
+      setDraft(null);
       setNotice("");
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Data gagal diproses.");
@@ -64,13 +64,13 @@ export default function Dashboard() {
   }
 
   function openDraft(channel: string, targetBranch: string, rows: Transaction[]) {
-    setDraft(draftFor(channel, targetBranch, rows));
+    setDraft({ branch: targetBranch, body: draftFor(channel, targetBranch, rows) });
     setNotice("");
   }
 
-  async function copyDraft() {
+  async function copyDraft(body: string) {
     try {
-      await navigator.clipboard.writeText(draft);
+      await navigator.clipboard.writeText(body);
       setNotice("Draf disalin.");
     } catch {
       setNotice("Pilih dan salin teks draf secara manual.");
@@ -133,10 +133,13 @@ export default function Dashboard() {
             </tr>)}</tbody></table></div>
           {!visible.length && <p>Tidak ada transaksi untuk filter ini.</p>}
         </section>
-        {draft && <section className="panel">
-          <h2>Draf tindak lanjut</h2>
-          <textarea aria-label="Draf tindak lanjut" rows={9} value={draft} onChange={event => setDraft(event.target.value)}/>
-          <button className="primary" onClick={() => void copyDraft()}>Salin draf</button> <button onClick={() => { setDraft(""); setNotice(""); }}>Tutup</button>
+        {draft && <section className="panel" aria-labelledby="draft-heading">
+          <h2 id="draft-heading">Draf tindak lanjut untuk cabang {draft.branch}</h2>
+          <textarea aria-label="Draf tindak lanjut" rows={9} value={draft.body} onChange={event => {
+            setDraft({ ...draft, body: event.target.value });
+            setNotice("");
+          }}/>
+          <button className="primary" disabled={!draft.body.trim()} onClick={() => void copyDraft(draft.body)}>Salin draf</button> <button onClick={() => { setDraft(null); setNotice(""); }}>Tutup</button>
           {notice && <p role="status">{notice}</p>}
         </section>}
       </>}
