@@ -33,6 +33,13 @@ test("total, normalisasi, dan daftar transaksi valid pada data soal", async t =>
   const response = await GET();
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), result);
+  const withSources = await GET(new Request("http://localhost/api/reconcile?include=source"));
+  assert.equal(withSources.status, 200);
+  const { sourceMessages }: { sourceMessages: NonNullable<typeof result.sourceMessages> } = await withSources.json();
+  const held = result.transactions.find(row => row.id === "TRX-009")!;
+  const missing = result.transactions.find(row => row.id === "TRX-012")!;
+  assert.match(sourceMessages.find(message => message.invoices.includes(held.invoice))?.text ?? "", /TAHAN DULU/);
+  assert.ok(!sourceMessages.some(message => message.invoices.includes(missing.invoice)));
   const posted = await POST(new Request("http://localhost/api/reconcile", {
     method: "POST", body: JSON.stringify(challenge),
   }));
@@ -173,4 +180,33 @@ test("data contoh otomatis memakai pasangan sintetis ketika berkas soal belum le
   const response = await GET();
   assert.equal(response.status, 200);
   assert.equal((await response.json()).summary.count, challenge ? 12 : 50);
+});
+
+test("detail anomali merangkum pesan terkait tanpa mengirim isi log mentah", async () => {
+  const bank = csv(line(1, 10_000));
+  const log = "[MSG-01 | 2026-11-16 09:00 | Email]\n" +
+    "Kepcab Jakarta (Nama Pribadi): INV-JKT-1 Rp10.000 tahan dulu. Rincian internal.\n\n" +
+    "[MSG-02 | 2026-11-16 10:00 | Email]\n" +
+    "Kepcab Jakarta: INV-JKT-1 Rp10.000 disetujui. Rekening: 0000000000.";
+  const response = await POST(new Request("http://localhost/api/reconcile", {
+    method: "POST", body: JSON.stringify({ csv: bank, log }),
+  }));
+  assert.equal(response.status, 200);
+  const json = await response.text();
+  assert.ok(!/Nama Pribadi|Rincian internal|0000000000/.test(json));
+  const [row] = JSON.parse(json).transactions;
+  assert.equal(row.status, "ANOMALI");
+  assert.deepEqual(row.messageEvidence, [
+    { id: "MSG-01", date: "2026-11-16", amount: 10_000, notes: ["Kepala Cabang Jakarta menolak atau menahan pembayaran."] },
+    { id: "MSG-02", date: "2026-11-16", amount: null, notes: ["Ringkasan dibatasi karena pesan memicu peringatan keamanan."] },
+  ]);
+  assert.deepEqual(reconcile(bank, "").transactions[0].messageEvidence, []);
+
+  const withSources = await POST(new Request("http://localhost/api/reconcile?include=source", {
+    method: "POST", body: JSON.stringify({ csv: bank, log }),
+  }));
+  assert.equal(withSources.status, 200);
+  const { sourceMessages } = await withSources.json();
+  assert.match(sourceMessages[0].text, /tahan dulu/);
+  assert.deepEqual(sourceMessages[1], { id: "MSG-02", invoices: ["INV-JKT-1"], text: null });
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import type { Reconciliation } from "../lib/reconciliation/engine.ts";
 
 const rupiah = new Intl.NumberFormat("id-ID");
@@ -16,8 +16,19 @@ const segments = [
   { filter: "Kebocoran dana", tone: "leakage", label: "Risiko kebocoran dana", summaryKey: "leakage" },
   { filter: "Pelanggaran SOP", tone: "procedure", label: "Pelanggaran SOP", summaryKey: "procedure" },
 ] as const;
+const statusOptions = [
+  { filter: "", label: "Semua" },
+  { filter: "VALID", label: "Valid" },
+  { filter: "ANOMALI", label: "Anomali" },
+  { filter: "Kebocoran dana", label: "Kebocoran dana" },
+  { filter: "Pelanggaran SOP", label: "Pelanggaran SOP" },
+] as const;
 const sortColumns = [
-  { key: "id", label: "Transaksi" }, { key: "branch", label: "Cabang" }, { key: "amount", label: "Mutasi" },
+  { key: "id", label: "ID transaksi" },
+  { key: "date", label: "Tanggal mutasi" },
+  { key: "invoice", label: "Nomor invoice" },
+  { key: "branch", label: "Cabang" },
+  { key: "amount", label: "Mutasi" },
 ] as const;
 type SortKey = typeof sortColumns[number]["key"];
 
@@ -61,7 +72,7 @@ function toneFor(transaction: Transaction) {
 }
 
 function StatusTag({ row }: { row: Transaction }) {
-  return <span className={"tag " + toneFor(row)}>{row.risk ?? row.status}</span>;
+  return <span className={"tag " + toneFor(row)}>{row.risk ?? (row.status === "VALID" ? "Valid" : "Anomali")}</span>;
 }
 
 function AmountBar({ rows, scale, label }: { rows: Transaction[]; scale: number; label: string }) {
@@ -106,7 +117,7 @@ function downloadCsv(transactions: Transaction[]) {
 
 type Review = { rows: Transaction[]; transaction?: Transaction; channel?: Channel };
 
-function ReviewDrawer({ review, onClose }: { review: Review; onClose: () => void }) {
+function ReviewDrawer({ review, sources, onClose }: { review: Review; sources: NonNullable<Reconciliation["sourceMessages"]>; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const { rows, transaction } = review;
   const branch = rows[0].branch;
@@ -137,7 +148,7 @@ function ReviewDrawer({ review, onClose }: { review: Review; onClose: () => void
           {transaction && <p className="eyebrow">Detail transaksi</p>}
           <h2 id="review-heading">{transaction ? transaction.id : "Tindak lanjut cabang " + branch}</h2>
         </div>
-        <button type="button" className="btn icon-button" aria-label="Tutup" onClick={() => dialog.current?.close()}><Icon name="close" /></button>
+        <button type="button" className="btn icon-button" aria-label="Tutup" onClick={onClose}><Icon name="close" /></button>
       </div>
       {transaction ? <>
         <div className="drawer-meta"><StatusTag row={transaction} /><span className="mono muted">{transaction.invoice}</span></div>
@@ -153,6 +164,28 @@ function ReviewDrawer({ review, onClose }: { review: Review; onClose: () => void
             {transaction.reasons.map(reason => <li key={reason}>{reason}</li>)}
           </ul>
         </> : <p className="ok-note"><Icon name="valid" />Sesuai SOP</p>}
+        <section className="source-messages" aria-labelledby="source-heading">
+          <h3 id="source-heading" className="eyebrow section-title">Pesan asli</h3>
+          {sources.length ? sources.map((message, index) => (
+            <figure key={message.id + "-" + index}>
+              <figcaption>{message.id}</figcaption>
+              <blockquote>{message.text ?? "Isi pesan disembunyikan karena memicu peringatan keamanan."}</blockquote>
+            </figure>
+          )) : <p className="muted">Log operasional tidak memuat pesan yang menyebut invoice <strong>{transaction.invoice}</strong>.</p>}
+        </section>
+        {transaction.status === "ANOMALI" && <section className="message-evidence" aria-labelledby="message-evidence-heading">
+          <h3 id="message-evidence-heading" className="eyebrow section-title">Ringkasan pesan terkait</h3>
+          {transaction.messageEvidence.length ? <ul className="message-evidence-list">
+            {transaction.messageEvidence.map((message, index) => <li key={message.id + "-" + index}>
+              <div className="message-evidence-meta">
+                <strong className="mono">{message.id}</strong>
+                {message.date && <time dateTime={message.date}>{dateLabel(message.date)}</time>}
+              </div>
+              {message.amount !== null && <p>Nominal di pesan <strong>{money(message.amount)}</strong></p>}
+              {message.notes.map(note => <p key={note}>{note}</p>)}
+            </li>)}
+          </ul> : <p className="muted">Belum ada pesan terkait untuk invoice ini.</p>}
+        </section>}
       </> : <p className="muted drawer-count">{rows.length} transaksi anomali</p>}
       {showDraft && <section className="draft" aria-labelledby="draft-heading">
         <h3 id="draft-heading">Draf tindak lanjut untuk cabang {branch}</h3>
@@ -183,9 +216,6 @@ export default function Dashboard() {
   const [inputOpen, setInputOpen] = useState(false);
   const [branch, setBranch] = useState("");
   const [status, setStatus] = useState<StatusFilter>("");
-  const [choicesOpen, setChoicesOpen] = useState(false);
-  const showStatuses = choicesOpen || status !== "";
-  const showRisks = status !== "" && status !== "VALID";
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<{ key: SortKey; descending: boolean }>({ key: "id", descending: false });
   const [review, setReview] = useState<Review | null>(null);
@@ -196,7 +226,7 @@ export default function Dashboard() {
     setBusy(true);
     setError("");
     try {
-      const response = await fetch("/api/reconcile", input ? {
+      const response = await fetch("/api/reconcile?include=source", input ? {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input),
       } : { cache: "no-store" });
       const data = await response.json();
@@ -204,7 +234,6 @@ export default function Dashboard() {
       setResult(data);
       setBranch("");
       setStatus("");
-      setChoicesOpen(false);
       setSearch("");
       setReview(null);
       setInputOpen(false);
@@ -245,7 +274,6 @@ export default function Dashboard() {
   const branchAnomalies = rows.filter(row => row.branch === branch && row.status === "ANOMALI");
   const period = periodFor(rows);
   const largestBranch = Math.max(1, ...(summary?.byBranch.map(item => item.total) ?? []));
-  const largestTransaction = rows.reduce((largest, row) => Math.max(largest, row.amount), 1);
 
   return (
     <>
@@ -329,7 +357,16 @@ export default function Dashboard() {
           </div>
           <section className="card ledger" aria-labelledby="table-heading">
             <div className="toolbar">
-              <div className="table-title"><h2 id="table-heading">Transaksi</h2><p className="muted" aria-live="polite">{visible.length} transaksi · {money(sum(visible))}</p></div>
+              <h2 id="table-heading" className="table-title">Transaksi</h2>
+            </div>
+            <div className="ledger-filters">
+              <div className="status-tabs" role="group" aria-label="Status">
+                {statusOptions.map(option => (
+                  <button type="button" key={option.label} aria-pressed={status === option.filter} onClick={() => setStatus(option.filter)}>
+                    {option.label} <span>{matching.filter(row => matchesStatus(row, option.filter)).length}</span>
+                  </button>
+                ))}
+              </div>
               <div className="actions filters">
                 <label className="search"><Icon name="search" /><input type="search" aria-label="Cari transaksi atau invoice" placeholder="Cari TRX atau invoice" value={search} onChange={event => setSearch(event.target.value)} /></label>
                 <select aria-label="Cabang" value={branch} onChange={event => setBranch(event.target.value)}>
@@ -337,26 +374,41 @@ export default function Dashboard() {
                 </select>
               </div>
             </div>
-            <div className="status-tabs" role="group" aria-label="Status">
-              <button type="button" aria-pressed={status === ""} aria-expanded={showStatuses} aria-controls="status-options" onClick={() => {
-                setChoicesOpen(status !== "" || !choicesOpen);
-                setStatus("");
-              }}>Semua <span>{matching.length}</span><i aria-hidden="true" className="disclosure-arrow" /></button>
-              <div className="status-level" id="status-options" hidden={!showStatuses}>
-                <button type="button" aria-pressed={status === "VALID"} onClick={() => setStatus("VALID")}>
-                  Valid <span>{matching.filter(row => row.status === "VALID").length}</span>
-                </button>
-                <button type="button" aria-pressed={status === "ANOMALI"} aria-expanded={showRisks} aria-controls="risk-options" onClick={() => setStatus("ANOMALI")}>
-                  Anomali <span>{matching.filter(row => row.status === "ANOMALI").length}</span><i aria-hidden="true" className="disclosure-arrow" />
-                </button>
-              </div>
-              <div className="status-level" id="risk-options" role="group" aria-label="Jenis anomali" hidden={!showRisks}>
-                {(["Kebocoran dana", "Pelanggaran SOP"] as const).map(risk => (
-                  <button type="button" key={risk} aria-pressed={status === risk} onClick={() => setStatus(risk)}>
-                    {risk} <span>{matching.filter(row => row.risk === risk).length}</span>
+            <div className="table-scroll">
+              <table>
+                <thead><tr>{sortColumns.map(column => <th scope="col" key={column.key}
+                  aria-sort={sort.key === column.key ? (sort.descending ? "descending" : "ascending") : undefined}>
+                  <button type="button" className="sort-button" onClick={() => setSort({ key: column.key, descending: sort.key === column.key && !sort.descending })}>
+                    {column.label}{sort.key === column.key && <span aria-hidden="true">{sort.descending ? "↓" : "↑"}</span>}
                   </button>
-                ))}
-              </div>
+                </th>)}<th scope="col">Status</th><th scope="col" className="findings">Temuan</th><th scope="col">Aksi</th></tr></thead>
+                <tbody>
+                  {visible.map(row => {
+                    const isAnomaly = row.status === "ANOMALI";
+                    const action = isAnomaly ? "Tindak lanjut" : "Detail";
+                    const openReview = (event: MouseEvent) => {
+                      event.stopPropagation();
+                      setReview({ rows: [row], transaction: row });
+                    };
+                    return <tr key={row.id} className={isAnomaly ? "clickable-transaction" : undefined} onClick={isAnomaly ? openReview : undefined}>
+                      <td className="transaction-ref"><button type="button" className="text-button" onClick={openReview}>{row.id}</button></td>
+                      <td><time dateTime={row.date}>{dateLabel(row.date)}</time></td>
+                      <td className="transaction-ref">{row.invoice}</td>
+                      <td className="branch-name">{row.branch}</td>
+                      <td className="amount">{money(row.amount)}</td>
+                      <td><StatusTag row={row} /></td>
+                      <td className="findings">
+                        {row.reasons.length ? <div className="finding-preview">
+                          <span>{row.reasons[0]}</span>
+                          {row.reasons.length > 1 && <button type="button" className="review-link more-findings" onClick={openReview}>+{row.reasons.length - 1} temuan lain</button>}
+                        </div> : <span className="muted">Sesuai SOP</span>}
+                      </td>
+                      <td><button type="button" className={isAnomaly ? "btn compact follow-up" : "review-link"} aria-label={action + " " + row.id} onClick={openReview}>{action}</button></td>
+                    </tr>;
+                  })}
+                  {!visible.length && <tr><td colSpan={sortColumns.length + 3} className="empty">Tidak ada transaksi yang cocok. Ubah filter atau kata pencarian.</td></tr>}
+                </tbody>
+              </table>
             </div>
             {branchAnomalies.length > 0 && <div className="branch-actions actions">
               <strong>Tindak lanjut cabang {branch}</strong>
@@ -364,37 +416,10 @@ export default function Dashboard() {
                 <button key={channel} type="button" className="btn" onClick={() => setReview({ rows: branchAnomalies, channel })}>{channels[channel]} cabang</button>
               ))}
             </div>}
-            <div className="table-scroll">
-              <table>
-                <thead><tr>{sortColumns.map(column => <th scope="col" key={column.key} className={column.key === "amount" ? "amount" : undefined}
-                  aria-sort={sort.key === column.key ? (sort.descending ? "descending" : "ascending") : undefined}>
-                  <button type="button" className="sort-button" onClick={() => setSort({ key: column.key, descending: sort.key === column.key && !sort.descending })}>
-                    {column.label}{sort.key === column.key && <span aria-hidden="true">{sort.descending ? "↓" : "↑"}</span>}
-                  </button>
-                </th>)}<th scope="col">Status</th><th scope="col">Temuan</th><th scope="col">Aksi</th></tr></thead>
-                <tbody>
-                  {visible.map(row => {
-                    const action = row.status === "ANOMALI" ? "Tindak lanjut" : "Detail";
-                    return <tr key={row.id}>
-                      <td className="mono"><button type="button" className="text-button" onClick={() => setReview({ rows: [row], transaction: row })}>{row.id}</button><small>{row.invoice} · {dateLabel(row.date)}</small></td>
-                      <td className="branch-name">{row.branch}</td>
-                      <td className="amount mono">{money(row.amount)}<span className={"meter " + toneFor(row)} aria-hidden="true" style={{ width: row.amount / largestTransaction * 100 + "%" }} /></td>
-                      <td><StatusTag row={row} /></td>
-                      <td className="findings">
-                        {row.reasons.length ? <ul>{row.reasons.map(reason => <li key={reason}>{reason}</li>)}</ul> : <span className="muted">Sesuai SOP</span>}
-                        <span className="evidence">Bukti {row.evidenceIds.join(", ") || "tidak ada"}</span>
-                      </td>
-                      <td><button type="button" className="btn compact" aria-label={action + " " + row.id} onClick={() => setReview({ rows: [row], transaction: row })}>{action}</button></td>
-                    </tr>;
-                  })}
-                  {!visible.length && <tr><td colSpan={6} className="empty">Tidak ada transaksi yang cocok. Ubah filter atau kata pencarian.</td></tr>}
-                </tbody>
-              </table>
-            </div>
           </section>
         </>}
       </main>
-      {review && <ReviewDrawer review={review} onClose={() => setReview(null)} />}
+      {review && <ReviewDrawer review={review} sources={result?.sourceMessages?.filter(message => review.transaction && message.invoices.includes(review.transaction.invoice)) ?? []} onClose={() => setReview(null)} />}
     </>
   );
 }

@@ -66,8 +66,8 @@ function readBank(csv: string) {
 }
 
 type Decision = { role: Role; branch: Branch | null; roles: Role[]; blocked: boolean; specialCfo: boolean };
-type Evidence = { id: string; invoices: string[] } & (
-  | { amount: number; date: string | null; decisions: Decision[] }
+type Evidence = { id: string; invoices: string[]; date: string | null; restricted: boolean } & (
+  | { amount: number; decisions: Decision[] }
   | { ambiguities: string[] }
 );
 const invoicePattern = /\bINV-[A-Z0-9]+(?:-[A-Z0-9]+)*\b/gi;
@@ -86,7 +86,8 @@ function readMessageDate(metadata = "") {
   }
 }
 
-function readMessages(log: string) {
+function readMessages(log: string, includeSources: boolean) {
+  const sourceMessages: { id: string; invoices: string[]; text: string | null }[] = [];
   const evidence: Evidence[] = [];
   const alerts: { messageId: string; findings: string[] }[] = [];
   const starts = [...log.matchAll(/^\[(MSG-\d+)(?:[ \t]*\|([^\r\n\]]+))?\][ \t\r]*$/gm)];
@@ -103,6 +104,9 @@ function readMessages(log: string) {
     const trustedText = body.split(instruction)[0];
     const invoices = [...new Set([...trustedText.matchAll(invoicePattern)].map(match => match[0].toUpperCase()))];
     if (!invoices.length) return;
+    if (includeSources) {
+      sourceMessages.push({ id: header[1], invoices, text: findings.length ? null : body.trim() });
+    }
     const amounts = [...new Set((trustedText.match(amountPattern) ?? []).map(rupiah))];
     const decisions: Decision[] = [];
     for (const line of trustedText.split(/\r?\n/)) {
@@ -120,26 +124,44 @@ function readMessages(log: string) {
       const specialCfo = approved.includes(roles[2]) && /jamuan|entertain|persetujuan khusus/i.test(statement);
       decisions.push({ role, branch, roles: approved, blocked, specialCfo });
     }
+    const reference = { id: header[1], invoices, date: readMessageDate(header[2]), restricted: findings.length > 0 };
     if (invoices.length === 1 && amounts.length === 1) {
-      evidence.push({ id: header[1], invoices, amount: amounts[0], date: readMessageDate(header[2]), decisions });
+      evidence.push({ ...reference, amount: amounts[0], decisions });
     } else if (decisions.length) {
       const ambiguities: string[] = [];
       if (invoices.length > 1) ambiguities.push("beberapa nomor invoice ditemukan");
       if (amounts.length > 1) ambiguities.push("beberapa nominal ditemukan");
       if (!amounts.length) ambiguities.push("nominal tidak dapat dibaca");
-      evidence.push({ id: header[1], invoices, ambiguities });
+      evidence.push({ ...reference, ambiguities });
     }
   });
-  return { evidence, alerts };
+  return { evidence, alerts, sourceMessages };
 }
 
 type Risk = "Kebocoran dana" | "Pelanggaran SOP";
 const money = new Intl.NumberFormat("id-ID");
 const format = (amount: number) => "Rp" + money.format(amount);
 
-export function reconcile(csv: string, log: string, config = sop) {
+function summarizeEvidence(item: Evidence) {
+  const reference = { id: item.id, date: item.date };
+  if (item.restricted) return { ...reference, amount: null, notes: ["Ringkasan dibatasi karena pesan memicu peringatan keamanan."] };
+  if ("ambiguities" in item) return { ...reference, amount: null, notes: ["Perlu tinjauan Finance karena " + item.ambiguities.join(" dan ") + "."] };
+  const notes = item.decisions.map(decision => {
+    const actor = [decision.role, decision.branch].filter(Boolean).join(" ");
+    if (decision.blocked) return actor + " menolak atau menahan pembayaran.";
+    if (decision.specialCfo) return actor + " memberi persetujuan khusus untuk jamuan.";
+    if (decision.roles.length > 1) return actor + " menyatakan bahwa dirinya dan RM menyetujui pembayaran.";
+    return actor + " menyatakan persetujuan.";
+  });
+  return {
+    ...reference, amount: item.amount,
+    notes: notes.length ? [...new Set(notes)] : ["Belum ada keputusan persetujuan yang terbaca."],
+  };
+}
+
+export function reconcile(csv: string, log: string, config = sop, includeSources = false) {
   const bank = readBank(csv);
-  const { evidence, alerts } = readMessages(log);
+  const { evidence, alerts, sourceMessages } = readMessages(log, includeSources);
   const duplicates = new Set<string>();
   const seen = new Set<string>();
   for (const row of [...bank].sort((a, b) => a.date.localeCompare(b.date))) {
@@ -211,6 +233,7 @@ export function reconcile(csv: string, log: string, config = sop) {
       id: row.id, invoice: row.invoice, branch: row.branch, date: row.date, amount: row.amount,
       status: reasons.length ? "ANOMALI" as const : "VALID" as const, risk: risk as Risk | null,
       reasons, approvedAmount, difference, evidenceIds: [...new Set(matching.map(item => item.id))],
+      messageEvidence: reasons.length ? matching.map(summarizeEvidence) : [],
     };
   });
   const sum = (items: typeof transactions) => items.reduce((total, item) => {
@@ -220,6 +243,7 @@ export function reconcile(csv: string, log: string, config = sop) {
   }, 0);
   return {
     transactions, alerts,
+    ...(includeSources && { sourceMessages: sourceMessages.filter(message => message.invoices.some(invoice => seen.has(invoice))) }),
     summary: {
       count: transactions.length, total: sum(transactions),
       valid: sum(transactions.filter(row => row.status === "VALID")),

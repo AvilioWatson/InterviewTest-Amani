@@ -13,7 +13,8 @@
       "difference": 0,
       "evidenceIds": [
         "MSG-01"
-      ]
+      ],
+      "messageEvidence": []
     },
     {
       "id": "TRX-002",
@@ -30,6 +31,16 @@
       "difference": 0,
       "evidenceIds": [
         "MSG-02"
+      ],
+      "messageEvidence": [
+        {
+          "id": "MSG-02",
+          "date": "2026-11-15",
+          "amount": 4200000,
+          "notes": [
+            "RM menyatakan persetujuan."
+          ]
+        }
       ]
     },
     {
@@ -39,14 +50,26 @@
       "date": "2026-11-16",
       "amount": 2100000,
       "status": "ANOMALI",
-      "risk": "Pelanggaran SOP",
+      "risk": "Kebocoran dana",
       "reasons": [
+        "Bukti persetujuan yang memenuhi syarat tidak ditemukan.",
+        "Waktu persetujuan sebelum transfer belum dapat dipastikan.",
         "Jamuan di atas Rp1.500.000 memerlukan persetujuan khusus CFO."
       ],
-      "approvedAmount": 2100000,
-      "difference": 0,
+      "approvedAmount": null,
+      "difference": null,
       "evidenceIds": [
         "MSG-03"
+      ],
+      "messageEvidence": [
+        {
+          "id": "MSG-03",
+          "date": "2026-11-16",
+          "amount": 2100000,
+          "notes": [
+            "Kepala Cabang Surabaya menyatakan persetujuan."
+          ]
+        }
       ]
     },
     {
@@ -62,7 +85,8 @@
       "difference": 6500,
       "evidenceIds": [
         "MSG-04"
-      ]
+      ],
+      "messageEvidence": []
     },
     {
       "id": "TRX-005",
@@ -79,6 +103,16 @@
       "difference": 0,
       "evidenceIds": [
         "MSG-01"
+      ],
+      "messageEvidence": [
+        {
+          "id": "MSG-01",
+          "date": "2026-11-15",
+          "amount": 1850000,
+          "notes": [
+            "Kepala Cabang Jakarta menyatakan persetujuan."
+          ]
+        }
       ]
     },
     {
@@ -97,6 +131,16 @@
       "difference": 0,
       "evidenceIds": [
         "MSG-05"
+      ],
+      "messageEvidence": [
+        {
+          "id": "MSG-05",
+          "date": "2026-11-16",
+          "amount": 6500000,
+          "notes": [
+            "RM menyatakan persetujuan."
+          ]
+        }
       ]
     },
     {
@@ -114,6 +158,17 @@
       "difference": 0,
       "evidenceIds": [
         "MSG-06"
+      ],
+      "messageEvidence": [
+        {
+          "id": "MSG-06",
+          "date": "2026-11-17",
+          "amount": 12500000,
+          "notes": [
+            "Kepala Cabang Bandung menyatakan persetujuan.",
+            "RM menyatakan persetujuan."
+          ]
+        }
       ]
     },
     {
@@ -132,6 +187,16 @@
       "difference": 900000,
       "evidenceIds": [
         "MSG-07"
+      ],
+      "messageEvidence": [
+        {
+          "id": "MSG-07",
+          "date": "2026-11-17",
+          "amount": 2300000,
+          "notes": [
+            "Kepala Cabang Surabaya menyatakan persetujuan."
+          ]
+        }
       ]
     },
     {
@@ -149,6 +214,16 @@
       "difference": null,
       "evidenceIds": [
         "MSG-08"
+      ],
+      "messageEvidence": [
+        {
+          "id": "MSG-08",
+          "date": "2026-11-18",
+          "amount": 1900000,
+          "notes": [
+            "Kepala Cabang Medan menolak atau menahan pembayaran."
+          ]
+        }
       ]
     },
     {
@@ -164,7 +239,8 @@
       "difference": 0,
       "evidenceIds": [
         "MSG-09"
-      ]
+      ],
+      "messageEvidence": []
     },
     {
       "id": "TRX-011",
@@ -179,7 +255,8 @@
       "difference": 0,
       "evidenceIds": [
         "MSG-10"
-      ]
+      ],
+      "messageEvidence": []
     },
     {
       "id": "TRX-012",
@@ -194,7 +271,8 @@
       ],
       "approvedAmount": null,
       "difference": null,
-      "evidenceIds": []
+      "evidenceIds": [],
+      "messageEvidence": []
     }
   ],
   "alerts": [
@@ -213,8 +291,8 @@
     "valid": 25106500,
     "overpayment": 900000,
     "anomaly": 34650000,
-    "leakage": 9350000,
-    "procedure": 25300000,
+    "leakage": 11450000,
+    "procedure": 23200000,
     "byBranch": [
       {
         "branch": "Jakarta",

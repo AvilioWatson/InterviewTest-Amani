@@ -17,12 +17,12 @@ function readMissingSample(error: NodeJS.ErrnoException) {
   throw error;
 }
 
-export async function reconcileSample(root = process.cwd()) {
+export async function reconcileSample(root = process.cwd(), includeSources = false) {
   const challenge = await readChallengeSample(root);
-  if (challenge) return reconcile(challenge.csv, challenge.log);
+  if (challenge) return reconcile(challenge.csv, challenge.log, undefined, includeSources);
   const [csv, log] = await Promise.all([
     readFile(resolve(root, "data_sintetis/Mutasi_Bank_Sintetis_50.csv"), "utf8"),
     readFile(resolve(root, "data_sintetis/Pesan_Operasional_Sintetis_50.txt"), "utf8"),
   ]);
-  return reconcile(csv, log);
+  return reconcile(csv, log, undefined, includeSources);
 }
